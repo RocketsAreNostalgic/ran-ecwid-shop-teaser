@@ -15,14 +15,17 @@ permissions:
 
 jobs:
     baseline:
-        uses: RocketsAreNostalgic/.github/.github/workflows/quality-wordpress-plugin.yml@72a90b5826db37d1e94cdcdcf3374ccf58c0aa7d # accepted quality-v1 provider
+        uses: RocketsAreNostalgic/.github/.github/workflows/quality-wordpress-plugin.yml@2f91a8042d57030ccbd7cae8747f80ab623c0dd2 # accepted quality-v1 provider
         with:
             php-version: '8.5'
-            pnpm-version: '11.5.2'
+            node-version-file: .node-version
+            pnpm-version: '11.13.1'
 
     quality:
         name: Quality and release artifact
         runs-on: ubuntu-24.04
+        env:
+            RAN_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         outputs:
             artifact-name: ${{ steps.artifact.outputs.name }}
             archive-sha256: ${{ steps.release.outputs.archive-sha256 }}
@@ -34,12 +37,13 @@ jobs:
               with:
                   fetch-depth: 0
                   persist-credentials: false
+                  ref: ${{ env.RAN_SOURCE_SHA }}
 
             - name: Verify exact tested revision
               shell: bash
               run: |
                   set -euo pipefail
-                  test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+                  test "$(git rev-parse HEAD)" = "$RAN_SOURCE_SHA"
 
             - name: Set up PHP
               uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
@@ -52,12 +56,12 @@ jobs:
             - name: Set up pnpm
               uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
               with:
-                  version: 11.5.2
+                  version: 11.13.1
 
             - name: Set up Node.js
               uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
               with:
-                  node-version-file: package.json
+                  node-version-file: .node-version
                   cache: pnpm
 
             - name: Run deterministic source and generated-file gates
@@ -73,13 +77,11 @@ jobs:
             - name: Build exact release evidence
               id: release
               shell: bash
-              env:
-                  RAN_EXPECTED_COMMIT: ${{ github.sha }}
               run: |
                   set -euo pipefail
                   source_commit="$(git rev-parse HEAD)"
                   source_tree="$(git rev-parse 'HEAD^{tree}')"
-                  test "$source_commit" = "$RAN_EXPECTED_COMMIT"
+                  test "$source_commit" = "$RAN_SOURCE_SHA"
 
                   version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' ran-ecwid-shop-teaser.php)"
                   test -n "$version"
@@ -186,10 +188,8 @@ jobs:
                 include:
                     - php: '8.0'
                       wordpress: '6.5'
-                      plugin_check: false
                     - php: '8.5'
                       wordpress: '7.2'
-                      plugin_check: true
         services:
             mysql:
                 image: mysql:8.0
@@ -279,31 +279,14 @@ jobs:
                   wp plugin install "$archive_path" --path="$fresh_root" --activate
                   wp plugin is-active ran-ecwid-shop-teaser --path="$fresh_root"
                   test "$(wp plugin get ran-ecwid-shop-teaser --field=version --path="$fresh_root")" = '${{ needs.quality.outputs.version }}'
-                  if [[ '${{ matrix.plugin_check }}' == true ]]; then
-                      wp plugin install plugin-check --path="$fresh_root" --activate
-                      wp eval '
-                          $readme = file_get_contents( WP_PLUGIN_DIR . "/ran-ecwid-shop-teaser/readme.txt" );
-                          $parsed = new WordPress\Plugin_Check\Lib\Readme\Parser( $readme );
-                          if ( RAN_ECWID_SHOP_TEASER_VERSION !== $parsed->stable_tag || "GPLv2 or later" !== $parsed->license ) {
-                              throw new RuntimeException( "Installed readme headers were not parsed." );
-                          }
-                          $broken = str_replace( array( "<!-- x-release-please-start-version: -->", "<!-- x-release-please-end: -->" ), array( "x-release-please-start-version", "x-release-please-end" ), $readme );
-                          $negative = new WordPress\Plugin_Check\Lib\Readme\Parser( $broken );
-                          if ( "" !== $negative->stable_tag || "" !== $negative->license ) {
-                              throw new RuntimeException( "The bare-marker negative control did not reproduce header loss." );
-                          }
-                          WP_CLI::success( "Real installed readme parser accepts annotations and rejects the bare-marker control." );
-                      ' --path="$fresh_root"
-                      report="$RUNNER_TEMP/ran-ecwid-plugin-check.json"
-                      if wp plugin check ran-ecwid-shop-teaser --path="$fresh_root" \
-                          --quiet --format=strict-json --fields=file,line,column,type,code,message,docs > "$report"; then
-                          if [[ ! -s "$report" ]]; then printf '[]\n' > "$report"; fi
-                      else
-                          cat "$report"
-                          exit 1
-                      fi
-                      python3 tools/verify-plugin-check.py "$report"
-                  fi
+
+    plugin-check:
+        needs: quality
+        uses: RocketsAreNostalgic/.github/.github/workflows/plugin-check.yml@2f91a8042d57030ccbd7cae8747f80ab623c0dd2
+        with:
+            artifact-name: ${{ needs.quality.outputs.artifact-name }}
+            plugin-slug: ran-ecwid-shop-teaser
+            level: directory
 
     quality-gate:
         name: quality
@@ -312,18 +295,21 @@ jobs:
             - baseline
             - quality
             - compatibility
-        runs-on: ubuntu-latest
+            - plugin-check
+        runs-on: ubuntu-24.04
         steps:
             - name: Require all ordinary quality lanes
               env:
                   BASELINE_RESULT: ${{ needs.baseline.result }}
                   SOURCE_RESULT: ${{ needs.quality.result }}
                   COMPATIBILITY_RESULT: ${{ needs.compatibility.result }}
+                  PLUGIN_CHECK_RESULT: ${{ needs.plugin-check.result }}
               run: |
-                  printf 'baseline=%s\nsource=%s\ncompatibility=%s\n' \
-                    "$BASELINE_RESULT" "$SOURCE_RESULT" "$COMPATIBILITY_RESULT"
+                  printf 'baseline=%s\nsource=%s\ncompatibility=%s\nplugin-check=%s\n' \
+                    "$BASELINE_RESULT" "$SOURCE_RESULT" "$COMPATIBILITY_RESULT" "$PLUGIN_CHECK_RESULT"
                   if [ "$BASELINE_RESULT" != success ] \
                     || [ "$SOURCE_RESULT" != success ] \
-                    || [ "$COMPATIBILITY_RESULT" != success ]; then
+                    || [ "$COMPATIBILITY_RESULT" != success ] \
+                    || [ "$PLUGIN_CHECK_RESULT" != success ]; then
                       exit 1
                   fi

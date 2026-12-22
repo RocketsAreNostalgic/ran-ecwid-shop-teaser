@@ -54,7 +54,7 @@ to visitors. Sites using this integration are responsible for reviewing
 ## Development
 
 Development uses the shared Node 24.21.0 minimum (Node 24 only), with
-pnpm 11.5.2. Run commands from this plugin directory:
+pnpm 11.13.1. Run commands from this plugin directory:
 
 ```sh
 pnpm install --frozen-lockfile

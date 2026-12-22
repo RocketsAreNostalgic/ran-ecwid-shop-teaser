@@ -41,12 +41,12 @@ dependency, configuration or caller to retire. Frontend Prettier, ESLint and
 Stylelint have distinct responsibilities. Generated block/POT checks, archive
 verification, fresh-ZIP activation and Plugin Check remain required CI gates.
 
-Plugin Check's strict JSON report is validated separately from its command exit
-status: reported errors fail CI, while warnings remain visible. The installed
-parser also checks the actual readme and a bare-marker negative control. Release
-Please markers use colon-containing HTML comments so WordPress keeps parsing the
-following Stable tag and License headers; the generic updater still recognizes
-the same marker strings.
+CI runs Plugin Check on the release ZIP through the shared
+[Plugin Check workflow](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check),
+and fails on errors and warnings. That includes a readme whose Stable tag or
+License header WordPress can't read. Release Please markers use colon-containing
+HTML comments so WordPress keeps parsing the following Stable tag and License
+headers; the generic updater still recognizes the same marker strings.
 
 ## Static analysis
 
