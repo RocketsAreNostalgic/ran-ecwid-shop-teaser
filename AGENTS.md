@@ -68,7 +68,7 @@ The project-scoped WordPress skills live in `.codex/skills/`. Read the relevant
 
 ## Development workflow
 
-Use Node 24.21.0 and pnpm 11.5.2. Install both workspace packages from the
+Use Node 24.21.0 and pnpm 11.13.1. Install both workspace packages from the
 tracked lock; never use a setup script that deletes it. The private
 `tools/wordpress-build` package owns the unchanged WordPress Scripts compiler graph;
 root scripts own the shared lint baseline and run the compiler from the
@@ -109,9 +109,10 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   compatibility matrix.
 - `pnpm check` remains the deterministic package-level quality contract.
 - Archive identity, generated block/POT drift, fresh-ZIP install/activation,
-  compatibility coverage, and Plugin Check remain repository-owned specialist
-  gates. Shared Profile B admits the exact Release Please candidate and requires
-  its full Quality coverage.
+  and compatibility coverage remain repository-owned specialist gates. Plugin
+  Check runs through the shared `plugin-check.yml` at its `directory` level.
+  Shared Profile B admits the exact Release Please candidate and requires its
+  full Quality coverage.
 
 ## Git and commits
 

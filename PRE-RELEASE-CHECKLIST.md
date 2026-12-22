@@ -33,7 +33,7 @@ service-policy sign-off.
         or manual dispatch to replace qualified release bytes.
 -   [ ] Confirm exact-head Quality passed WordPress integration and fresh-ZIP
         installation on both supported matrix entries, plus Plugin Check on
-        the current-WordPress entry.
+        the release ZIP.
 -   [ ] Install the generated ZIP into a clean WordPress site with the official
         Ecwid plugin configured and verify editor preview, frontend rendering,
         cache fallback, unavailable-product state, keyboard focus, and diagnostic
