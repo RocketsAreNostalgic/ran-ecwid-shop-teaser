@@ -4,7 +4,7 @@
 		"Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
 		"This file is @generated automatically"
 	],
-	"content-hash": "ca1824b029473194906ab4a019a93802",
+	"content-hash": "088a8498d0bca502846203b82a5188d9",
 	"packages": [],
 	"packages-dev": [
 		{
@@ -458,6 +458,46 @@
 				"source": "https://github.com/php-stubs/wordpress-stubs/tree/v6.5.7"
 			},
 			"time": "2025-12-02T21:20:00+00:00"
+		},
+		{
+			"name": "php-stubs/wordpress-tests-stubs",
+			"version": "v6.5.15",
+			"source": {
+				"type": "git",
+				"url": "https://github.com/php-stubs/wordpress-tests-stubs.git",
+				"reference": "f8944f58762bd0f51267f5fc03c664be60d6e9e0"
+			},
+			"dist": {
+				"type": "zip",
+				"url": "https://api.github.com/repos/php-stubs/wordpress-tests-stubs/zipball/f8944f58762bd0f51267f5fc03c664be60d6e9e0",
+				"reference": "f8944f58762bd0f51267f5fc03c664be60d6e9e0",
+				"shasum": ""
+			},
+			"require-dev": {
+				"php": "^7.4 || ^8.0",
+				"php-stubs/generator": "^0.8.0"
+			},
+			"suggest": {
+				"symfony/polyfill-php73": "Symfony polyfill backporting some PHP 7.3+ features to lower PHP versions",
+				"szepeviktor/phpstan-wordpress": "WordPress extensions for PHPStan"
+			},
+			"type": "library",
+			"notification-url": "https://packagist.org/downloads/",
+			"license": [
+				"MIT"
+			],
+			"description": "WordPress Tests function and class declaration stubs for static analysis.",
+			"homepage": "https://github.com/php-stubs/wordpress-tests-stubs",
+			"keywords": [
+				"PHPStan",
+				"static analysis",
+				"wordpress"
+			],
+			"support": {
+				"issues": "https://github.com/php-stubs/wordpress-tests-stubs/issues",
+				"source": "https://github.com/php-stubs/wordpress-tests-stubs/tree/v6.5.15"
+			},
+			"time": "2026-11-20T11:08:01+00:00"
 		},
 		{
 			"name": "phpcompatibility/php-compatibility",
@@ -1341,31 +1381,37 @@
 			"time": "2026-07-06T14:48:07+00:00"
 		},
 		{
-			"name": "ran/coding-standards",
-			"version": "dev-main",
+			"name": "rocketsarenostalgic/coding-standards",
+			"version": "v2.0.0",
 			"source": {
 				"type": "git",
 				"url": "https://github.com/RocketsAreNostalgic/ran-coding-standards.git",
-				"reference": "0b03e61a4bb558deeb6bc6b6399f44c0ec95e5be"
+				"reference": "a13ea2538d22f85bd231c19dc3325849464c55ed"
 			},
 			"dist": {
 				"type": "zip",
-				"url": "https://api.github.com/repos/RocketsAreNostalgic/ran-coding-standards/zipball/0b03e61a4bb558deeb6bc6b6399f44c0ec95e5be",
-				"reference": "0b03e61a4bb558deeb6bc6b6399f44c0ec95e5be",
+				"url": "https://api.github.com/repos/RocketsAreNostalgic/ran-coding-standards/zipball/a13ea2538d22f85bd231c19dc3325849464c55ed",
+				"reference": "a13ea2538d22f85bd231c19dc3325849464c55ed",
 				"shasum": ""
 			},
 			"require": {
 				"dealerdirect/phpcodesniffer-composer-installer": "^1.1",
 				"php": ">=7.4",
+				"phpcsstandards/phpcsutils": "^1.2.2",
 				"squizlabs/php_codesniffer": "^3.13.6",
 				"wp-coding-standards/wpcs": "^3.4.1"
 			},
 			"require-dev": {
 				"phpcompatibility/php-compatibility": "10.0.0-alpha2",
 				"phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
-				"phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2"
+				"phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
+				"phpstan/phpstan": "^2.2.16"
 			},
-			"default-branch": true,
+			"suggest": {
+				"phpcompatibility/php-compatibility": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 10.0.0-alpha2 until PHPCompatibilityWP 3.x is stable).",
+				"phpcompatibility/phpcompatibility-paragonie": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 2.0.0-alpha2 until PHPCompatibilityWP 3.x is stable).",
+				"phpcompatibility/phpcompatibility-wp": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 3.0.0-alpha2 until stable 3.x can move into require)."
+			},
 			"type": "phpcodesniffer-standard",
 			"scripts": {
 				"validate:strict": [
@@ -1379,8 +1425,19 @@
 				],
 				"check": [
 					"@validate:strict",
+					"@standards",
 					"@test",
-					"@test:consumer-install"
+					"@test:consumer-install",
+					"@analyze"
+				],
+				"analyze": [
+					"phpstan analyse --configuration=phpstan.neon --no-progress"
+				],
+				"standards": [
+					"phpcs --standard=.phpcs.xml --report=summary"
+				],
+				"standards:fix": [
+					"phpcbf --standard=.phpcs.xml --report=summary"
 				]
 			},
 			"license": [
@@ -1389,10 +1446,10 @@
 			"description": "Shared PHP and WordPress coding standards for Rockets Are Nostalgic projects.",
 			"homepage": "https://github.com/RocketsAreNostalgic/ran-coding-standards",
 			"support": {
-				"source": "https://github.com/RocketsAreNostalgic/ran-coding-standards/tree/main",
+				"source": "https://github.com/RocketsAreNostalgic/ran-coding-standards/tree/v2.0.0",
 				"issues": "https://github.com/RocketsAreNostalgic/ran-coding-standards/issues"
 			},
-			"time": "2026-09-11T16:32:33+00:00"
+			"time": "2026-12-21T00:05:56+00:00"
 		},
 		{
 			"name": "sebastian/cli-parser",
@@ -2669,8 +2726,7 @@
 	"stability-flags": {
 		"phpcompatibility/php-compatibility": 15,
 		"phpcompatibility/phpcompatibility-paragonie": 15,
-		"phpcompatibility/phpcompatibility-wp": 15,
-		"ran/coding-standards": 20
+		"phpcompatibility/phpcompatibility-wp": 15
 	},
 	"prefer-stable": false,
 	"prefer-lowest": false,
@@ -2681,5 +2737,5 @@
 	"platform-overrides": {
 		"php": "8.0.0"
 	},
-	"plugin-api-version": "2.6.0"
+	"plugin-api-version": "2.9.0"
 }

@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "ran-ecwid-shop-teaser/"
+GENERATED = "build/"
 
 
 def direct_paths(config):
@@ -46,6 +47,18 @@ def shipped_php(archive):
     return files
 
 
+def analysis_source(file, root=ROOT):
+    """Map a generated PHP copy to its analyzed source; None for build-tool metadata."""
+    if not file.startswith(GENERATED):
+        return file
+    if file.endswith(".asset.php"):
+        return None
+    source = file[len(GENERATED):]
+    if not (root / source).is_file() or (root / source).read_bytes() != (root / file).read_bytes():
+        raise ValueError(f"Generated PHP differs from its source: {file}")
+    return source
+
+
 def uncovered(files, paths):
     return sorted(file for file in files if not any(
         file == path or file.startswith(path + "/") for path in paths
@@ -55,7 +68,7 @@ def uncovered(files, paths):
 def main(archive):
     paths = direct_paths(ROOT / "phpstan.neon.dist")
     files = shipped_php(archive)
-    missing = uncovered(files, paths)
+    missing = uncovered(filter(None, map(analysis_source, files)), paths)
     if missing:
         raise ValueError(f"Shipped PHP outside direct PHPStan paths: {', '.join(missing)}")
 
@@ -68,7 +81,19 @@ def main(archive):
         if uncovered(shipped_php(fixture), paths) != ["new-entry.php"]:
             raise ValueError("Uncovered ZIP entry negative fixture did not fail")
 
-    print(f"Direct PHPStan paths cover all {len(files)} shipped PHP files; negative fixture passed.")
+        # Prove that a generated file that differs from its source fails too.
+        root = Path(directory)
+        for name, content in (("blocks", "<?php\n"), ("build/blocks", "<?php // Changed.\n")):
+            (root / name).mkdir(parents=True)
+            (root / name / "render.php").write_text(content)
+        try:
+            analysis_source("build/blocks/render.php", root)
+        except ValueError:
+            pass
+        else:
+            raise ValueError("Changed generated PHP negative fixture did not fail")
+
+    print(f"Direct PHPStan paths cover all {len(files)} shipped PHP files; negative fixtures passed.")
 
 
 if __name__ == "__main__":

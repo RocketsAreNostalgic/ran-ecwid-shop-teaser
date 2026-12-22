@@ -17,10 +17,11 @@
 		"phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
 		"phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
 		"phpunit/phpunit": "^9.6",
-		"ran/coding-standards": "dev-main",
+		"rocketsarenostalgic/coding-standards": "^2.0",
 		"yoast/phpunit-polyfills": "^3.1",
 		"phpstan/phpstan": "^2.1",
-		"php-stubs/wordpress-stubs": "~6.5.0"
+		"php-stubs/wordpress-stubs": "~6.5.0",
+		"php-stubs/wordpress-tests-stubs": "~6.5.0"
 	},
 	"scripts": {
 		"lint:syntax": "php tools/lint-php.php",
@@ -30,10 +31,10 @@
 		"check": [
 			"@lint:syntax",
 			"@standards",
-			"@test:quality",
+			"@test",
 			"@analyze"
 		],
-		"test:quality": "python3 tests/php-quality-contract.py",
+		"test": "python3 tests/php-quality-contract.py",
 		"analyze": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=512M"
 	},
 	"config": {

@@ -108,7 +108,7 @@ class PHPQualityContract(unittest.TestCase):
                 result = standards("phpcs", "--report=json")
                 self.assertNotEqual(0, result.returncode)
                 report = json.loads(result.stdout)
-                messages = report["files"][str(path)]["messages"]
+                messages = report["files"][relative]["messages"]
                 self.assertTrue(any(message["source"] == "WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase" for message in messages), messages)
             finally:
                 path.write_bytes(original_bytes)
@@ -118,7 +118,7 @@ class PHPQualityContract(unittest.TestCase):
         invalid = standards("phpcs", "--report=json")
         self.assertNotEqual(0, invalid.returncode)
         report = json.loads(invalid.stdout)
-        messages = report["files"][str(template)]["messages"]
+        messages = report["files"][str(template.relative_to(self.root))]["messages"]
         self.assertTrue(any(
             message["source"] == "WordPress.Security.EscapeOutput.OutputNotEscaped"
             for message in messages

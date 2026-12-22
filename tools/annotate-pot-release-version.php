@@ -9,66 +9,66 @@
  * @package RAN_Ecwid_Shop_Teaser
  */
 
-// phpcs:disable WordPress.WP.GlobalVariablesOverride, WordPress.WP.AlternativeFunctions -- Standalone CLI process; no WordPress globals, filesystem API or host lifecycle is loaded.
+// phpcs:disable WordPress.WP.AlternativeFunctions -- Standalone CLI process; WordPress and its filesystem API are not loaded.
 
-$path     = dirname( __DIR__ ) . '/languages/ran-ecwid-shop-teaser.pot';
-$contents = file_get_contents( $path );
+$ran_ecwid_path     = dirname( __DIR__ ) . '/languages/ran-ecwid-shop-teaser.pot';
+$ran_ecwid_contents = file_get_contents( $ran_ecwid_path );
 
-if ( false === $contents ) {
+if ( false === $ran_ecwid_contents ) {
 	fwrite( STDERR, "Could not read the translation template.\n" );
 	exit( 1 );
 }
 
-$contents = preg_replace(
+$ran_ecwid_contents = preg_replace(
 	'/^"Report-Msgid-Bugs-To:.*\\\\n"$/m',
 	'"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-ecwid-shop-teaser\\n"',
-	$contents,
+	$ran_ecwid_contents,
 	1
 );
-$contents = preg_replace( '/^"(?:POT-Creation-Date|X-Generator):.*\\\\n"\R?/m', '', $contents );
+$ran_ecwid_contents = preg_replace( '/^"(?:POT-Creation-Date|X-Generator):.*\\\\n"\R?/m', '', $ran_ecwid_contents );
 
 if (
-	null === $contents ||
-	! str_contains( $contents, '"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-ecwid-shop-teaser\\n"' )
+	null === $ran_ecwid_contents ||
+	! str_contains( $ran_ecwid_contents, '"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-ecwid-shop-teaser\\n"' )
 ) {
 	fwrite( STDERR, "Could not normalize the translation template metadata.\n" );
 	exit( 1 );
 }
 
-$start = '# x-release-please-start-version';
-$end   = '# x-release-please-end';
+$ran_ecwid_start = '# x-release-please-start-version';
+$ran_ecwid_end   = '# x-release-please-end';
 
-$contents = str_replace( array( $start . "\n", $end . "\n" ), '', $contents );
+$ran_ecwid_contents = str_replace( array( $ran_ecwid_start . "\n", $ran_ecwid_end . "\n" ), '', $ran_ecwid_contents );
 
-$header_end = strpos( $contents, "\n\n", strpos( $contents, 'msgid ""' ) );
+$ran_ecwid_header_end = strpos( $ran_ecwid_contents, "\n\n", strpos( $ran_ecwid_contents, 'msgid ""' ) );
 
-if ( false === $header_end ) {
+if ( false === $ran_ecwid_header_end ) {
 	fwrite( STDERR, "Could not find the translation template header.\n" );
 	exit( 1 );
 }
 
-$contents = substr_replace(
-	$contents,
-	"\n" . $end,
-	$header_end,
+$ran_ecwid_contents = substr_replace(
+	$ran_ecwid_contents,
+	"\n" . $ran_ecwid_end,
+	$ran_ecwid_header_end,
 	0
 );
 
-$header_start = strrpos( substr( $contents, 0, strpos( $contents, 'msgid ""' ) ), "\n" );
+$ran_ecwid_header_start = strrpos( substr( $ran_ecwid_contents, 0, strpos( $ran_ecwid_contents, 'msgid ""' ) ), "\n" );
 
-if ( false === $header_start ) {
+if ( false === $ran_ecwid_header_start ) {
 	fwrite( STDERR, "Could not find the translation template header start.\n" );
 	exit( 1 );
 }
 
-$contents = substr_replace(
-	$contents,
-	"\n" . $start,
-	$header_start,
+$ran_ecwid_contents = substr_replace(
+	$ran_ecwid_contents,
+	"\n" . $ran_ecwid_start,
+	$ran_ecwid_header_start,
 	0
 );
 
-if ( false === file_put_contents( $path, $contents ) ) {
+if ( false === file_put_contents( $ran_ecwid_path, $ran_ecwid_contents ) ) {
 	fwrite( STDERR, "Could not write the translation template.\n" );
 	exit( 1 );
 }

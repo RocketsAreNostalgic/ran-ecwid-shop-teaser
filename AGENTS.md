@@ -70,7 +70,7 @@ The project-scoped WordPress skills live in `.codex/skills/`. Read the relevant
 
 Use Node 24.21.0 and pnpm 11.13.1. Install both workspace packages from the
 tracked lock; never use a setup script that deletes it. The private
-`tools/wordpress-build` package owns the unchanged WordPress Scripts compiler graph;
+`tools/wordpress-build` package owns the WordPress Scripts compiler graph;
 root scripts own the shared lint baseline and run the compiler from the
 plugin root.
 
@@ -95,7 +95,7 @@ release-only changes must not cause an unnecessary rebuild.
 
 This repository uses the RAN `wordpress-plugin` quality profile.
 
-- `ran/coding-standards` owns the organisation-wide PHP, WordPress Coding
+- `rocketsarenostalgic/coding-standards` owns the organisation-wide PHP, WordPress Coding
   Standards, and PHPCompatibility ancestry. This repository continues to own
   its WordPress 6.5+ / PHP 8.0+ support range, source paths, identity, and
   justified PHPCS exceptions.
