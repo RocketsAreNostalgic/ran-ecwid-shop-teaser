@@ -11,6 +11,10 @@ Audit baseline: `274b1091deae7148c13a961414a8b74eaa288253` (issue #34).
 - PHP development tools and tests: PHP syntax and shared RAN PHPCS/PHPCBF rules.
 - `vendor/`, `node_modules/`, `.git/`: excluded from first-party syntax/standards selection.
 
+PHPCS and ESLint start from the whole repository and leave out generated and vendor code, so a new
+source file is checked without a configuration change. PHPCS also checks the text domain, the
+`ran_ecwid` and `RAN\EcwidShopTeaser` prefixes, and unused function parameters.
+
 The block render template delegates to `EcwidProductGrid::render()`, which
 escapes dynamic values while constructing complete HTML. Its single output
 line has a justified escaping suppression; escaping checks remain enabled
@@ -18,7 +22,7 @@ elsewhere in the template and throughout the renderer.
 
 ## Commands and test environments
 
-`composer check` runs syntax, standards, `test:quality` and `analyze`. The `test:quality` regression suite needs
+`composer check` runs `lint:syntax`, `standards`, `test` and `analyze`. The `test` regression suite needs
 Python 3 (already used by the package's observer contract tests), PHP and the
 locked Composer tools. It runs the real syntax helper on disposable copies,
 including malformed PHP, shell-sensitive filenames, dependency exclusions and
@@ -51,8 +55,8 @@ headers; the generic updater still recognizes the same marker strings.
 ## Static analysis
 
 Blocking PHPStan level 5 targets PHP 8.0 with a 512 MB ceiling. Direct roots cover
-all 15 PHP paths in the plugin entrypoint, includes, source/generated block
-PHP and maintained release/syntax/POT tools. WordPress 6.5.7 stubs are symbols,
+the plugin entrypoint, includes, source block PHP, tools and tests. Generated
+copies in `build/` aren't analyzed. WordPress 6.5 stubs are symbols,
 not installed execution; bootstrap values model runtime paths and time constants.
 The render template documents the attributes injected by WordPress's render-file
 context; source and generated copies retain identical executable behavior.
@@ -64,14 +68,15 @@ No error baseline, ignored diagnostic, production type cast or runtime API chang
 is introduced. The optional Ecwid bridge retains its actual guarded discovery;
 this floor is not certification against every version of the third-party plugin.
 
-Tests remain under syntax and required installed WordPress integration; they are
-not counted as production analysis. Analyzer support is development-only and
+Tests are analyzed at the same level, and still run in the required installed
+WordPress integration. Analyzer support is development-only and
 outside the archive allowlist. Existing generated/ZIP/install/Plugin Check proof
 remains required. Fifteen individual wrong-return negative controls failed in the
 configured analysis and were restored; the deterministic archive check passes.
 
 The native Quality job also compares PHP files in the finished release ZIP with
-direct PHPStan paths. A disposable ZIP adds an uncovered root PHP file to prove
+direct PHPStan paths. Generated PHP in `build/` must be byte-identical to an analyzed
+source file; `*.asset.php` build metadata is left to the syntax and generated-file gates. A disposable ZIP adds an uncovered root PHP file to prove
 that packaging changes cannot silently ship PHP outside analysis. Imported or
 excluded PHPStan paths fail closed for review; this check does not alter the
 archive or the repository's PHPStan level.
@@ -79,8 +84,9 @@ archive or the repository's PHPStan level.
 ## Standards acceptance
 
 PHPCS and PHPCBF now also select all maintained PHP tools and tests. Standalone
-CLI files narrowly exempt WordPress globals/filesystem/process-host rules because
-they do not load WordPress; test bootstrap permits only its pre-host stderr write.
+CLI files narrowly exempt WordPress filesystem/process-host rules because
+they do not load WordPress; test bootstrap permits only its pre-host stderr write and the constant name
+WordPress's test library reads.
 The former global camelCase property waiver is removed. Only the Ecwid response
 fields `inStock` and `defaultDisplayedPriceFormatted` retain line-scoped exceptions;
 these external field names are not RAN-owned PHP naming choices.

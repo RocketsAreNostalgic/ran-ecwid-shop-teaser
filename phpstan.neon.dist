@@ -6,10 +6,11 @@ parameters:
         - ran-ecwid-shop-teaser.php
         - includes
         - blocks
-        - build
         - tools
+        - tests
     scanFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+        - vendor/php-stubs/wordpress-tests-stubs/wordpress-tests-stubs.php
     bootstrapFiles:
         - tests/phpstan/bootstrap.php
     tmpDir: vendor/.cache/phpstan

@@ -11,7 +11,7 @@ wordpress-org-assets
 eslint.config.mjs
 .prettierignore
 prettier.config.cjs
-.stylelintrc.json
+stylelint.config.mjs
 composer.json
 composer.lock
 dist

@@ -1,4 +1,5 @@
 build/
+dist/
 .codex/skills/
 .agents/skills/
 node_modules/

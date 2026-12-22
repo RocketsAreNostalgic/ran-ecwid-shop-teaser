@@ -46,7 +46,7 @@
 		"build": "node tools/wordpress-build/node_modules/@wordpress/scripts/bin/wp-scripts.js build --source-path=blocks --output-path=build/blocks",
 		"format": "prettier --write --ignore-path .prettierignore --ignore-unknown .",
 		"format:check": "prettier --check --ignore-path .prettierignore --ignore-unknown .",
-		"lint:js": "eslint \"blocks/**/*.js\"",
+		"lint:js": "eslint .",
 		"lint:css": "stylelint \"blocks/**/*.css\"",
 		"lint:pkg-json": "npmPkgJsonLint .",
 		"i18n:pot": "wp i18n make-pot . languages/ran-ecwid-shop-teaser.pot --exclude=node_modules,build,vendor,tests,dist && php tools/annotate-pot-release-version.php",
