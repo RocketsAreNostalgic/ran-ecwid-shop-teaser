@@ -6,3 +6,10 @@ allowBuilds:
     core-js-pure: true
     unrs-resolver: true
 strictPeerDependencies: true
+# The build tools ship ESLint 10, which these plugins don't list yet. Only the
+# root package's ESLint 9 lints this repository.
+peerDependencyRules:
+    allowedVersions:
+        'eslint-plugin-import>eslint': '10'
+        'eslint-plugin-jsx-a11y>eslint': '10'
+        'eslint-plugin-react>eslint': '10'

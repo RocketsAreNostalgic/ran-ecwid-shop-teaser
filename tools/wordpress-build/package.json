@@ -23,15 +23,9 @@
 		"node": ">=24.21.0 <25"
 	},
 	"devDependencies": {
-		"@types/node": "20.19.17",
-		"@wordpress/scripts": "30.27.0",
-		"@wordpress/stylelint-config": "23.42.0",
-		"eslint": "8.57.1",
+		"@wordpress/scripts": "38.0.1",
 		"react": "18.3.1",
-		"react-dom": "18.3.1",
-		"stylelint": "16.26.1",
-		"stylelint-scss": "6.14.0",
-		"typescript": "5.9.3"
+		"react-dom": "18.3.1"
 	},
 	"packageManager": "pnpm@11.13.1"
 }
