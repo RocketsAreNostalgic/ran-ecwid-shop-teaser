@@ -71,7 +71,7 @@ class PHPQualityContract(unittest.TestCase):
         self.assertNotEqual(0, self.lint().returncode)
 
     def test_render_template_is_checked_and_formatter_is_stable(self):
-        for name in ("ran-ecwid-shop-teaser.php", "phpcs.xml.dist"):
+        for name in ("ran-shop-teaser-for-ecwid.php", "phpcs.xml.dist"):
             shutil.copy2(ROOT / name, self.root / name)
         for name in ("includes", "blocks", "tests"):
             shutil.copytree(ROOT / name, self.root / name)

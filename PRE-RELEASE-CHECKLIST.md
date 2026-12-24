@@ -11,7 +11,7 @@ service-policy sign-off.
         licence-cleared, project-owned, and approved for public directory use.
 -   [ ] Keep `wordpress-org/DEPLOYMENT.md` aligned with the committed
         `wordpress-org/assets/` location and the current release contract.
--   [ ] Confirm the WordPress.org plugin slug `ran-ecwid-shop-teaser`,
+-   [ ] Confirm the WordPress.org plugin slug `ran-shop-teaser-for-ecwid`,
         contributor account, support ownership, and public repository links are
         final.
 -   [ ] Review `readme.txt` against the current WordPress.org readme validator,
@@ -53,12 +53,12 @@ service-policy sign-off.
 ## Translation readiness
 
 -   [ ] Confirm all user-facing PHP and JavaScript strings are wrapped in the
-        appropriate WordPress i18n function with the `ran-ecwid-shop-teaser` text
+        appropriate WordPress i18n function with the `ran-shop-teaser-for-ecwid` text
         domain. Block metadata strings in `block.json` are covered by its
         `textdomain` value and the POT extraction command.
 -   [ ] Run the WordPress i18n coding-standard sniff:
         `vendor/bin/phpcs --standard=phpcs.xml.dist --sniffs=WordPress.WP.I18n`.
--   [ ] Regenerate `languages/ran-ecwid-shop-teaser.pot` with `pnpm i18n:pot`
+-   [ ] Regenerate `languages/ran-shop-teaser-for-ecwid.pot` with `pnpm i18n:pot`
         after all final user-facing copy changes.
 -   [ ] Confirm the POT file has no stale source references and is committed with
         the release.

@@ -1,6 +1,6 @@
 <?php
 /**
- * Block registration for RAN Ecwid Shop Teaser.
+ * Block registration for RAN Shop Teaser for Ecwid.
  *
  * @package RAN_Ecwid_Shop_Teaser
  */
@@ -86,7 +86,7 @@ final class Blocks {
 	public static function render_missing_build_notice() {
 		?>
 		<div class="notice notice-error">
-			<p><?php esc_html_e( 'RAN Ecwid Shop Teaser could not register because its compiled build assets are missing. Reinstall the complete plugin package, including build/blocks/.', 'ran-ecwid-shop-teaser' ); ?></p>
+			<p><?php esc_html_e( 'RAN Shop Teaser for Ecwid could not register because its compiled build assets are missing. Reinstall the complete plugin package, including build/blocks/.', 'ran-shop-teaser-for-ecwid' ); ?></p>
 		</div>
 		<?php
 	}

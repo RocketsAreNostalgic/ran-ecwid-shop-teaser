@@ -1,9 +1,9 @@
 {
-	"name": "ran-ecwid-shop-teaser",
+	"name": "ran-shop-teaser-for-ecwid",
 	"version": "1.3.2",
 	"private": true,
 	"description": "Standalone dynamic Ecwid shop teaser block for WordPress.",
-	"author": "RAN",
+	"author": "Rockets Are Nostalgic",
 	"license": "GPL-2.0-or-later",
 	"keywords": [
 		"wordpress",
@@ -11,13 +11,13 @@
 		"gutenberg",
 		"ecwid"
 	],
-	"homepage": "https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser",
+	"homepage": "https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser.git"
+		"url": "https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid.git"
 	},
 	"bugs": {
-		"url": "https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser"
+		"url": "https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid"
 	},
 	"engines": {
 		"node": ">=24.21.0 <25"
@@ -49,11 +49,11 @@
 		"lint:js": "eslint .",
 		"lint:css": "stylelint \"blocks/**/*.css\"",
 		"lint:pkg-json": "npmPkgJsonLint .",
-		"i18n:pot": "wp i18n make-pot . languages/ran-ecwid-shop-teaser.pot --exclude=node_modules,build,vendor,tests,dist && php tools/annotate-pot-release-version.php",
+		"i18n:pot": "wp i18n make-pot . languages/ran-shop-teaser-for-ecwid.pot --exclude=node_modules,build,vendor,tests,dist && php tools/annotate-pot-release-version.php",
 		"archive": "php tools/build-release.php",
 		"archive:check": "php tools/build-release.php --check",
 		"check": "pnpm lint:pkg-json && pnpm lint:js && pnpm lint:css && pnpm format:check && pnpm test:wordpress-org-observer",
-		"check:generated": "pnpm build && pnpm i18n:pot && git diff --exit-code -- build/blocks languages/ran-ecwid-shop-teaser.pot",
+		"check:generated": "pnpm build && pnpm i18n:pot && git diff --exit-code -- build/blocks languages/ran-shop-teaser-for-ecwid.pot",
 		"test:php": "composer test:integration",
 		"test:wordpress-org-observer": "python3 tests/wordpress-org-observer-contract.py",
 		"release:verify": "pnpm archive:check"

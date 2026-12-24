@@ -37,10 +37,10 @@ package_slug=$(jq -er '.packageSlug' "$config")
 main_plugin_file=$(jq -er '.mainPluginFile' "$config")
 assets_directory=$(jq -er '.listingAssetsDirectory' "$config")
 version="${archive##*/}"
-version="${version#ran-ecwid-shop-teaser-}"
+version="${version#ran-shop-teaser-for-ecwid-}"
 version="${version%.zip}"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || exit 1
-test "$(basename "$archive")" = "ran-ecwid-shop-teaser-${version}.zip"
+test "$(basename "$archive")" = "ran-shop-teaser-for-ecwid-${version}.zip"
 test "$(basename "$checksum")" = "$(basename "$archive").sha256"
 test "$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' "$root/$main_plugin_file")" = "$version"
 test "$(jq -er '."." | select(type == "string")' "$root/.release-please-manifest.json")" = "$version"

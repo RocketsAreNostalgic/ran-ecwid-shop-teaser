@@ -83,19 +83,19 @@ jobs:
                   source_tree="$(git rev-parse 'HEAD^{tree}')"
                   test "$source_commit" = "$RAN_SOURCE_SHA"
 
-                  version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' ran-ecwid-shop-teaser.php)"
+                  version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' ran-shop-teaser-for-ecwid.php)"
                   test -n "$version"
-                  grep -Fq "define( 'RAN_ECWID_SHOP_TEASER_VERSION', '${version}' );" ran-ecwid-shop-teaser.php
+                  grep -Fq "define( 'RAN_ECWID_SHOP_TEASER_VERSION', '${version}' );" ran-shop-teaser-for-ecwid.php
                   grep -Fxq "Stable tag: ${version}" readme.txt
                   test "$(jq -er '.version' package.json)" = "$version"
                   test "$(jq -er '."."' .release-please-manifest.json)" = "$version"
-                  grep -Fxq "\"Project-Id-Version: RAN Ecwid Shop Teaser ${version}\\n\"" languages/ran-ecwid-shop-teaser.pot
+                  grep -Fxq "\"Project-Id-Version: RAN Shop Teaser for Ecwid ${version}\\n\"" languages/ran-shop-teaser-for-ecwid.pot
                   bash scripts/create-release-assets.sh "v${version}"
 
-                  archive="dist/ran-ecwid-shop-teaser-${version}.zip"
+                  archive="dist/ran-shop-teaser-for-ecwid-${version}.zip"
                   python3 tests/phpstan-archive-coverage.py "$archive"
                   checksum="${archive}.sha256"
-                  manifest="dist/ran-ecwid-shop-teaser-${version}.manifest.json"
+                  manifest="dist/ran-shop-teaser-for-ecwid-${version}.manifest.json"
                   archive_sha256="$(cut -d ' ' -f 1 "$checksum")"
                   workflow_blob="$(git hash-object .github/workflows/quality.yml)"
 
@@ -111,7 +111,7 @@ jobs:
                       --argjson attempt "$GITHUB_RUN_ATTEMPT" \
                       --argjson id "$GITHUB_RUN_ID" \
                       '{
-                          schema: "ran-ecwid-shop-teaser-ci-release",
+                          schema: "ran-shop-teaser-for-ecwid-ci-release",
                           schemaVersion: 3,
                           sourceCommit: $sourceCommit,
                           sourceTree: $sourceTree,
@@ -125,7 +125,7 @@ jobs:
                               workflowSha: $workflowSha,
                               workflowBlob: $workflowBlob
                           }
-                      }' > dist/ran-ecwid-shop-teaser-ci-release.json
+                      }' > dist/ran-shop-teaser-for-ecwid-ci-release.json
 
                   archive_name="$(basename "$archive")"
                   checksum_name="$(basename "$checksum")"
@@ -163,17 +163,17 @@ jobs:
 
             - name: Name exact release evidence artifact
               id: artifact
-              run: printf 'name=ran-ecwid-shop-teaser-release-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+              run: printf 'name=ran-shop-teaser-for-ecwid-release-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
             - name: Upload exact release evidence
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: ${{ steps.artifact.outputs.name }}
                   path: |
-                      dist/ran-ecwid-shop-teaser-${{ steps.release.outputs.version }}.zip
-                      dist/ran-ecwid-shop-teaser-${{ steps.release.outputs.version }}.zip.sha256
-                      dist/ran-ecwid-shop-teaser-${{ steps.release.outputs.version }}.manifest.json
-                      dist/ran-ecwid-shop-teaser-ci-release.json
+                      dist/ran-shop-teaser-for-ecwid-${{ steps.release.outputs.version }}.zip
+                      dist/ran-shop-teaser-for-ecwid-${{ steps.release.outputs.version }}.zip.sha256
+                      dist/ran-shop-teaser-for-ecwid-${{ steps.release.outputs.version }}.manifest.json
+                      dist/ran-shop-teaser-for-ecwid-ci-release.json
                       dist/ran-profile-b-promotion.json
                   if-no-files-found: error
                   retention-days: 7
@@ -238,15 +238,15 @@ jobs:
               shell: bash
               run: |
                   set -euo pipefail
-                  metadata='dist/ran-ecwid-shop-teaser-ci-release.json'
-                  archive="dist/ran-ecwid-shop-teaser-${{ needs.quality.outputs.version }}.zip"
-                  manifest="dist/ran-ecwid-shop-teaser-${{ needs.quality.outputs.version }}.manifest.json"
+                  metadata='dist/ran-shop-teaser-for-ecwid-ci-release.json'
+                  archive="dist/ran-shop-teaser-for-ecwid-${{ needs.quality.outputs.version }}.zip"
+                  manifest="dist/ran-shop-teaser-for-ecwid-${{ needs.quality.outputs.version }}.manifest.json"
                   jq -e \
                       --arg commit '${{ needs.quality.outputs.source-commit }}' \
                       --arg sha256 '${{ needs.quality.outputs.archive-sha256 }}' \
                       --arg version '${{ needs.quality.outputs.version }}' \
                       --argjson run_id "$GITHUB_RUN_ID" \
-                      '.schema == "ran-ecwid-shop-teaser-ci-release" and .schemaVersion == 3
+                      '.schema == "ran-shop-teaser-for-ecwid-ci-release" and .schemaVersion == 3
                         and .sourceCommit == $commit and .version == $version and .sha256 == $sha256
                         and .run.id == $run_id
                         and (.run.attempt | type) == "number"
@@ -268,8 +268,8 @@ jobs:
 
             - name: Install and activate tested ZIP in fresh WordPress
               run: |
-                  archive_path="${GITHUB_WORKSPACE}/dist/ran-ecwid-shop-teaser-${{ needs.quality.outputs.version }}.zip"
-                  fresh_root=/tmp/ran-ecwid-shop-teaser-release
+                  archive_path="${GITHUB_WORKSPACE}/dist/ran-shop-teaser-for-ecwid-${{ needs.quality.outputs.version }}.zip"
+                  fresh_root=/tmp/ran-shop-teaser-for-ecwid-release
                   wp_version='${{ matrix.wordpress }}'
                   wp core download --path="$fresh_root" --version="$wp_version"
                   test "$(wp core version --path="$fresh_root")" = "$wp_version"
@@ -277,15 +277,15 @@ jobs:
                   wp db create --path="$fresh_root"
                   wp core install --path="$fresh_root" --url=http://localhost --title='RAN release test' --admin_user=admin --admin_password=release-test-password --admin_email=admin@example.test
                   wp plugin install "$archive_path" --path="$fresh_root" --activate
-                  wp plugin is-active ran-ecwid-shop-teaser --path="$fresh_root"
-                  test "$(wp plugin get ran-ecwid-shop-teaser --field=version --path="$fresh_root")" = '${{ needs.quality.outputs.version }}'
+                  wp plugin is-active ran-shop-teaser-for-ecwid --path="$fresh_root"
+                  test "$(wp plugin get ran-shop-teaser-for-ecwid --field=version --path="$fresh_root")" = '${{ needs.quality.outputs.version }}'
 
     plugin-check:
         needs: quality
         uses: RocketsAreNostalgic/.github/.github/workflows/plugin-check.yml@2f91a8042d57030ccbd7cae8747f80ab623c0dd2
         with:
             artifact-name: ${{ needs.quality.outputs.artifact-name }}
-            plugin-slug: ran-ecwid-shop-teaser
+            plugin-slug: ran-shop-teaser-for-ecwid
             level: directory
 
     quality-gate:

@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = "ran-ecwid-shop-teaser/"
+PREFIX = "ran-shop-teaser-for-ecwid/"
 GENERATED = "build/"
 
 
@@ -42,7 +42,7 @@ def shipped_php(archive):
     if any(name.endswith(".php") and not name.startswith(PREFIX) for name in names):
         raise ValueError("Plugin ZIP contains PHP outside its plugin directory")
     files = {name[len(PREFIX):] for name in names if name.startswith(PREFIX) and name.endswith(".php")}
-    if not files or "ran-ecwid-shop-teaser.php" not in files:
+    if not files or "ran-shop-teaser-for-ecwid.php" not in files:
         raise ValueError("Plugin ZIP is missing its PHP entry point")
     return files
 
@@ -76,7 +76,7 @@ def main(archive):
     with tempfile.TemporaryDirectory(prefix="ecwid-phpstan-coverage-") as directory:
         fixture = Path(directory) / "plugin.zip"
         with ZipFile(fixture, "w") as zipped:
-            zipped.writestr(PREFIX + "ran-ecwid-shop-teaser.php", "<?php\n")
+            zipped.writestr(PREFIX + "ran-shop-teaser-for-ecwid.php", "<?php\n")
             zipped.writestr(PREFIX + "new-entry.php", "<?php\n")
         if uncovered(shipped_php(fixture), paths) != ["new-entry.php"]:
             raise ValueError("Uncovered ZIP entry negative fixture did not fail")

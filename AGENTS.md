@@ -9,7 +9,7 @@ messages, branch names, release notes, source, and docs. Editing a post doesn't 
   `file://...`, a worktree, or a temporary folder), a computer or login name (GitHub usernames are
   fine), a local site's name or URL (plain `localhost` is fine), or a link that only opens on one
   machine (`t3-thread://...`). This includes pasted commands, test output, and screenshots.
-- **Write instead** a path inside the repository, or `/path/to/ran-ecwid-shop-teaser` if it has to be absolute.
+- **Write instead** a path inside the repository, or `/path/to/ran-shop-teaser-for-ecwid` if it has to be absolute.
   To link to a file, use its full `https://github.com/...` address at a commit.
 - **Check before you commit or post.** Search the exact text for your home folder, login name, and
   local site names, then run this on it:
@@ -26,7 +26,7 @@ messages, branch names, release notes, source, and docs. Editing a post doesn't 
 
 ## Project contract
 
-This is the standalone RAN Ecwid Shop Teaser WordPress plugin repository inside
+This is the standalone RAN Shop Teaser for Ecwid WordPress plugin repository inside
 a larger local WordPress installation. Work in this directory unless the task
 explicitly concerns the parent site.
 
@@ -87,7 +87,7 @@ pnpm release:verify
 Source block assets live in `blocks/` and compiled runtime assets in
 `build/blocks/` are committed. Run `pnpm build` and `pnpm i18n:pot` for
 relevant source changes, then review and stage the generated build assets and
-`languages/ran-ecwid-shop-teaser.pot`. The pre-commit hook enforces those
+`languages/ran-shop-teaser-for-ecwid.pot`. The pre-commit hook enforces those
 checks for its configured source paths; tooling, documentation, and
 release-only changes must not cause an unnecessary rebuild.
 
@@ -129,7 +129,7 @@ operating this repository's release workflow.
 
 This is a standalone GitHub repository. Release Please should run from `main`
 with a manifest-driven PHP release configuration. The WordPress plugin header
-and runtime constant in `ran-ecwid-shop-teaser.php`, `readme.txt` stable tag,
+and runtime constant in `ran-shop-teaser-for-ecwid.php`, `readme.txt` stable tag,
 `package.json`, and tracked POT project version must all agree with the release
 version. The normal PHP strategy does not update those WordPress-specific
 sources automatically; configure and test explicit extra-file updates.

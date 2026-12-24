@@ -3,7 +3,7 @@ parameters:
     phpVersion: 80000
     treatPhpDocTypesAsCertain: false
     paths:
-        - ran-ecwid-shop-teaser.php
+        - ran-shop-teaser-for-ecwid.php
         - includes
         - blocks
         - tools
