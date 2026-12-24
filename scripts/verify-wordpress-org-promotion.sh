@@ -43,10 +43,12 @@ gh api "repos/${GITHUB_REPOSITORY}/actions/jobs/${job_id}/logs" \
   --allow-escape-sequences > "$log_file"
 block="$(tr -d '\r' < "$log_file" | awk '
   /##\[group\]Run actions\/download-artifact@/ {
+    count++
     commit = $0
     sub(/^.*actions\/download-artifact@/, "", commit)
-    sub(/[^0-9a-f].*$/, "", commit)
-    if (length(commit) == 40) { inside = 1; count++; next }
+    sub(/ .*$/, "", commit)
+    inside = (length(commit) == 40 && commit !~ /[^0-9a-f]/)
+    next
   }
   inside && /##\[endgroup\]/ { inside = 0; next }
   inside { print }

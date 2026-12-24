@@ -1,7 +1,7 @@
 # Pre-release checklist
 
-Use this as the final outstanding-work list before publishing RAN Ecwid Shop
-Teaser to WordPress.org. The plugin has release tooling and a WordPress.org
+Use this as the final outstanding-work list before publishing RAN Shop Teaser
+for Ecwid to WordPress.org. The plugin has release tooling and a WordPress.org
 handoff path, but it still needs final publication assets, validation, and
 service-policy sign-off.
 

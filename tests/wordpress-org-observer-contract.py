@@ -363,13 +363,23 @@ exit 1
     # is accepted, while a tag or a shortened commit isn't.
     pinned = "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
     for number, (reference, status) in enumerate(
-        (("9000827ccba6bdab643e8b6fd33ac0654aef8333", 0), ("v8.0.2", 1), (pinned[:12], 1), (pinned + "0", 1))
+        (
+            ("9000827ccba6bdab643e8b6fd33ac0654aef8333", 0),
+            ("v8.0.2", 1),
+            (pinned[:12], 1),
+            (pinned + "0", 1),
+            (pinned + "-beta", 1),
+        )
     ):
         write(Path(env["MOCK_PROVIDER_LOG"]), original_log.replace(pinned, reference))
         attempt = tmp / f"promotion-action-reference-{number}"
         attempt.mkdir()
         execute(f"bash {helper}", attempt, dict(evidence_env, GITHUB_OUTPUT=str(attempt / "output")), status)
     write(Path(env["MOCK_PROVIDER_LOG"]), original_log)
+    write(Path(env["MOCK_PROVIDER_LOG"]), original_log + original_log.replace(pinned, "v8.0.2"))
+    denied = tmp / "promotion-second-download-by-tag"
+    denied.mkdir()
+    execute(f"bash {helper}", denied, evidence_env, 1)
     write(Path(env["MOCK_PROVIDER_LOG"]), original_log + original_log)
     denied = tmp / "promotion-ambiguous-log"
     denied.mkdir()
