@@ -29,6 +29,17 @@ The committed `build/blocks/` directory is required at runtime. Deploy the
 plugin with those compiled assets; the source `blocks/` directory is for
 development rather than a production fallback.
 
+### Switching from RAN Ecwid Shop Teaser
+
+This plugin used to be called RAN Ecwid Shop Teaser. WordPress treats the two as
+different plugins, so the old one won't update to this one. On each site:
+
+1. Install RAN Shop Teaser for Ecwid.
+2. Deactivate and delete RAN Ecwid Shop Teaser, then activate the new plugin.
+   If both are active, the old one may keep running.
+3. Open a page that uses the block and check that it shows your products. Your
+   posts and Ecwid settings stay as they are.
+
 ## Usage
 
 Insert **RAN Shop Teaser for Ecwid** from the core `Widgets` category. Select the
