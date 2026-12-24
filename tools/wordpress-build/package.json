@@ -3,7 +3,7 @@
 	"version": "1.0.0",
 	"private": true,
 	"description": "Isolated WordPress compiler dependencies.",
-	"author": "RAN",
+	"author": "Rockets Are Nostalgic",
 	"license": "GPL-2.0-or-later",
 	"keywords": [
 		"wordpress",
@@ -11,13 +11,13 @@
 		"gutenberg",
 		"ecwid"
 	],
-	"homepage": "https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser",
+	"homepage": "https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser.git"
+		"url": "https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid.git"
 	},
 	"bugs": {
-		"url": "https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser"
+		"url": "https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid"
 	},
 	"engines": {
 		"node": ">=24.21.0 <25"

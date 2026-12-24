@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="RAN Ecwid Shop Teaser">
+<ruleset name="RAN Shop Teaser for Ecwid">
 	<description>RAN WordPress plugin standards with repository-local support, identity and exception policy.</description>
 	<file>.</file>
 	<!-- Relative patterns, so a parent directory's name can't exclude the whole repository. -->
@@ -22,7 +22,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="ran-ecwid-shop-teaser" />
+				<element value="ran-shop-teaser-for-ecwid" />
 			</property>
 		</properties>
 	</rule>

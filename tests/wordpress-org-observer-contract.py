@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/deploy-wordpress-org.yml").read_text()
 SHA = "a" * 40
 TAG = "v1.3.1"
-ARCHIVE = "ran-ecwid-shop-teaser-1.3.1.zip"
+ARCHIVE = "ran-shop-teaser-for-ecwid-1.3.1.zip"
 
 
 def verify_real_gh_escape_capture():
@@ -186,7 +186,7 @@ exit 1
     env = dict(os.environ)
     env.update(
         PATH=f"{bindir}:{env['PATH']}",
-        GITHUB_REPOSITORY="RocketsAreNostalgic/ran-ecwid-shop-teaser",
+        GITHUB_REPOSITORY="RocketsAreNostalgic/ran-shop-teaser-for-ecwid",
         RAN_ADMITTED_SHA=SHA,
         ADMITTED_SHA=SHA,
         MOCK_SHA=SHA,
@@ -309,7 +309,7 @@ exit 1
             }
         ]
     }
-    artifact_name = "ran-ecwid-shop-teaser-release-801-1"
+    artifact_name = "ran-shop-teaser-for-ecwid-release-801-1"
     write(Path(env["MOCK_PROVIDER_RUN"]), json.dumps(provider))
     write(Path(env["MOCK_QUALITY_RUN"]), json.dumps(quality))
     write(Path(env["MOCK_PROVIDER_JOBS"]), json.dumps(jobs))
@@ -359,6 +359,27 @@ exit 1
     execute(f"bash {helper}", denied, dict(evidence_env, MOCK_LOG_DOWNLOAD_FAIL="true"), 1)
     assert not list(private_logs.iterdir()), "Failed retrieval left a raw log file."
     original_log = Path(env["MOCK_PROVIDER_LOG"]).read_text()
+    # The shared workflow moves the action between commits, so any full commit
+    # is accepted, while a tag or a shortened commit isn't.
+    pinned = "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+    for number, (reference, status) in enumerate(
+        (
+            ("9000827ccba6bdab643e8b6fd33ac0654aef8333", 0),
+            ("v8.0.2", 1),
+            (pinned[:12], 1),
+            (pinned + "0", 1),
+            (pinned + "-beta", 1),
+        )
+    ):
+        write(Path(env["MOCK_PROVIDER_LOG"]), original_log.replace(pinned, reference))
+        attempt = tmp / f"promotion-action-reference-{number}"
+        attempt.mkdir()
+        execute(f"bash {helper}", attempt, dict(evidence_env, GITHUB_OUTPUT=str(attempt / "output")), status)
+    write(Path(env["MOCK_PROVIDER_LOG"]), original_log)
+    write(Path(env["MOCK_PROVIDER_LOG"]), original_log + original_log.replace(pinned, "v8.0.2"))
+    denied = tmp / "promotion-second-download-by-tag"
+    denied.mkdir()
+    execute(f"bash {helper}", denied, evidence_env, 1)
     write(Path(env["MOCK_PROVIDER_LOG"]), original_log + original_log)
     denied = tmp / "promotion-ambiguous-log"
     denied.mkdir()
@@ -401,24 +422,24 @@ exit 1
                 "enabled": True,
                 "syncListingAssets": False,
                 "wordpressOrgSlug": "ecwid-fixture",
-                "packageSlug": "ran-ecwid-shop-teaser",
-                "mainPluginFile": "ran-ecwid-shop-teaser.php",
+                "packageSlug": "ran-shop-teaser-for-ecwid",
+                "mainPluginFile": "ran-shop-teaser-for-ecwid.php",
                 "listingAssetsDirectory": "wordpress-org/assets",
             }
         ),
     )
     plugin = "* Version: 1.3.1\n"
-    write(deploy_root / "ran-ecwid-shop-teaser.php", plugin)
+    write(deploy_root / "ran-shop-teaser-for-ecwid.php", plugin)
     write(deploy_root / ".release-please-manifest.json", json.dumps({".": "1.3.1"}))
     deploy_zip = deploy_root / ARCHIVE
     with zipfile.ZipFile(deploy_zip, "w") as bundle:
-        bundle.writestr("ran-ecwid-shop-teaser/ran-ecwid-shop-teaser.php", plugin)
+        bundle.writestr("ran-shop-teaser-for-ecwid/ran-shop-teaser-for-ecwid.php", plugin)
     deploy_checksum = deploy_root / (ARCHIVE + ".sha256")
     write(deploy_checksum, f"{digest(deploy_zip)}  {ARCHIVE}\n")
     published = tmp / "published"
-    write(published / "ran-ecwid-shop-teaser.php", plugin)
+    write(published / "ran-shop-teaser-for-ecwid.php", plugin)
     qualified = tmp / "qualified"
-    write(qualified / "ran-ecwid-shop-teaser.php", plugin)
+    write(qualified / "ran-shop-teaser-for-ecwid.php", plugin)
     artwork = "qualified listing artwork\n"
     write(deploy_root / "wordpress-org/assets/icon.svg", artwork)
     qualified_assets = tmp / "qualified-assets"
@@ -434,7 +455,7 @@ case "$1" in
       printf '%s\n' 'obsolete artwork' > "$target/assets/old-icon.svg"
     fi
     if [[ -n "${MOCK_TRUNK_VERSION:-}" ]]; then
-      printf '* Version: %s\\n' "$MOCK_TRUNK_VERSION" > "$target/trunk/ran-ecwid-shop-teaser.php"
+      printf '* Version: %s\\n' "$MOCK_TRUNK_VERSION" > "$target/trunk/ran-shop-teaser-for-ecwid.php"
     fi ;;
   ls)
     if [[ "$2" == */tags ]]; then printf '%s\\n' "${MOCK_SVN_TAGS:-}"; exit 0; fi
@@ -455,8 +476,8 @@ case "$1" in
           printf '%s\n' 'concurrent SVN change' > "$target/unqualified.php"
         fi
         if [[ "${MOCK_COMMITTED_LINK:-false}" == true ]]; then
-          rm "$target/ran-ecwid-shop-teaser.php"
-          ln -s "$MOCK_QUALIFIED_DIR/ran-ecwid-shop-teaser.php" "$target/ran-ecwid-shop-teaser.php"
+          rm "$target/ran-shop-teaser-for-ecwid.php"
+          ln -s "$MOCK_QUALIFIED_DIR/ran-shop-teaser-for-ecwid.php" "$target/ran-shop-teaser-for-ecwid.php"
         fi
       fi
     else cp -a "$MOCK_PUBLISHED_DIR" "$target"; fi ;;
@@ -500,7 +521,7 @@ cp -a "$source/." "$target"
     )
     command = f"bash scripts/deploy-wordpress-org.sh {deploy_zip} {deploy_checksum}"
     execute(command, deploy_root, deploy_env)
-    write(published / "ran-ecwid-shop-teaser.php", "different published bytes\n")
+    write(published / "ran-shop-teaser-for-ecwid.php", "different published bytes\n")
     assert "different bytes" in execute(command, deploy_root, deploy_env, 1).stderr
     stale = execute(
         command,

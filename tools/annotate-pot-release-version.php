@@ -11,7 +11,7 @@
 
 // phpcs:disable WordPress.WP.AlternativeFunctions -- Standalone CLI process; WordPress and its filesystem API are not loaded.
 
-$ran_ecwid_path     = dirname( __DIR__ ) . '/languages/ran-ecwid-shop-teaser.pot';
+$ran_ecwid_path     = dirname( __DIR__ ) . '/languages/ran-shop-teaser-for-ecwid.pot';
 $ran_ecwid_contents = file_get_contents( $ran_ecwid_path );
 
 if ( false === $ran_ecwid_contents ) {
@@ -21,7 +21,7 @@ if ( false === $ran_ecwid_contents ) {
 
 $ran_ecwid_contents = preg_replace(
 	'/^"Report-Msgid-Bugs-To:.*\\\\n"$/m',
-	'"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-ecwid-shop-teaser\\n"',
+	'"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-shop-teaser-for-ecwid\\n"',
 	$ran_ecwid_contents,
 	1
 );
@@ -29,7 +29,7 @@ $ran_ecwid_contents = preg_replace( '/^"(?:POT-Creation-Date|X-Generator):.*\\\\
 
 if (
 	null === $ran_ecwid_contents ||
-	! str_contains( $ran_ecwid_contents, '"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-ecwid-shop-teaser\\n"' )
+	! str_contains( $ran_ecwid_contents, '"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ran-shop-teaser-for-ecwid\\n"' )
 ) {
 	fwrite( STDERR, "Could not normalize the translation template metadata.\n" );
 	exit( 1 );

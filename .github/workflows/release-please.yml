@@ -18,5 +18,5 @@ jobs:
         uses: RocketsAreNostalgic/.github/.github/workflows/release-profile-b.yml@e2fb19244a301a62f8fae2a80536898adf21fe22
         with:
             expected-workflow-path: .github/workflows/quality.yml
-            release-pr-head: release-please--branches--main--components--ran-ecwid-shop-teaser
-            artifact-prefix: ran-ecwid-shop-teaser-release
+            release-pr-head: release-please--branches--main--components--ran-shop-teaser-for-ecwid
+            artifact-prefix: ran-shop-teaser-for-ecwid-release

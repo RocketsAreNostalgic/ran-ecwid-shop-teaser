@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "088a8498d0bca502846203b82a5188d9",
+    "content-hash": "7d700db93da2f9bbce993935fc96ec95",
     "packages": [],
     "packages-dev": [
         {
@@ -1385,7 +1385,7 @@
             "version": "v2.0.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/RocketsAreNostalgic/ran-coding-standards.git",
+                "url": "git@github.com:RocketsAreNostalgic/ran-coding-standards.git",
                 "reference": "a13ea2538d22f85bd231c19dc3325849464c55ed"
             },
             "dist": {

@@ -1,6 +1,6 @@
-# RAN Ecwid Shop Teaser
+# RAN Shop Teaser for Ecwid
 
-RAN Ecwid Shop Teaser is a standalone dynamic WordPress product-grid block.
+RAN Shop Teaser for Ecwid is a standalone dynamic WordPress product-grid block.
 Its canonical block name is `ran/ecwid-shop-teaser`.
 
 ## Features
@@ -20,8 +20,8 @@ Its canonical block name is `ran/ecwid-shop-teaser`.
 
 ## Installation
 
-1. Install the plugin in `wp-content/plugins/ran-ecwid-shop-teaser`.
-2. Activate **RAN Ecwid Shop Teaser** in WordPress administration.
+1. Install the plugin in `wp-content/plugins/ran-shop-teaser-for-ecwid`.
+2. Activate **RAN Shop Teaser for Ecwid** in WordPress administration.
 3. Configure the Ecwid WordPress plugin, or supply credentials through the
    documented filters.
 
@@ -29,9 +29,20 @@ The committed `build/blocks/` directory is required at runtime. Deploy the
 plugin with those compiled assets; the source `blocks/` directory is for
 development rather than a production fallback.
 
+### Switching from RAN Ecwid Shop Teaser
+
+This plugin used to be called RAN Ecwid Shop Teaser. WordPress treats the two as
+different plugins, so the old one won't update to this one. On each site:
+
+1. Install RAN Shop Teaser for Ecwid.
+2. Deactivate and delete RAN Ecwid Shop Teaser, then activate the new plugin.
+   If both are active, the old one may keep running.
+3. Open a page that uses the block and check that it shows your products. Your
+   posts and Ecwid settings stay as they are.
+
 ## Usage
 
-Insert **Ecwid Shop Teaser** from the core `Widgets` category. Select the
+Insert **RAN Shop Teaser for Ecwid** from the core `Widgets` category. Select the
 desired category and product count in the block inspector. Published visitors
 receive cards from Ecwid when available, then the last-good cache or valid
 filter-provided fallback cards.
@@ -137,11 +148,11 @@ prevent the ordinary package checks.
 
 ## License
 
-RAN Ecwid Shop Teaser is licensed under the [GNU General Public License v2.0
+RAN Shop Teaser for Ecwid is licensed under the [GNU General Public License v2.0
 or later](LICENSE) (`GPL-2.0-or-later`).
 
 ## Support and contributing
 
 Report reproducible issues at
-[RocketsAreNostalgic/ran-ecwid-shop-teaser](https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser/issues).
+[RocketsAreNostalgic/ran-shop-teaser-for-ecwid](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues).
 Include the relevant lint and build output with changes.

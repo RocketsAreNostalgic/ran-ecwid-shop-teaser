@@ -1,6 +1,6 @@
 <?php
 /**
- * Build and validate the RAN Ecwid Shop Teaser runtime archive.
+ * Build and validate the RAN Shop Teaser for Ecwid runtime archive.
  *
  * Usage: php tools/build-release.php [--check] [--output=/absolute/archive.zip]
  *
@@ -9,7 +9,7 @@
 
 // phpcs:disable WordPress.WP.AlternativeFunctions -- This standalone CLI tool runs without WordPress or WP_Filesystem.
 
-const RAN_ECWID_RELEASE_SLUG  = 'ran-ecwid-shop-teaser';
+const RAN_ECWID_RELEASE_SLUG  = 'ran-shop-teaser-for-ecwid';
 const RAN_ECWID_RELEASE_MTIME = 315532800;
 
 /**
@@ -42,9 +42,9 @@ function ran_ecwid_release_plugin_version( $root ) {
 function ran_ecwid_release_files( $root ) {
 	$paths = array(
 		'LICENSE',
-		'ran-ecwid-shop-teaser.php',
+		'ran-shop-teaser-for-ecwid.php',
 		'readme.txt',
-		'languages/ran-ecwid-shop-teaser.pot',
+		'languages/ran-shop-teaser-for-ecwid.pot',
 	);
 
 	foreach ( array( 'includes', 'build/blocks' ) as $directory ) {
@@ -87,9 +87,9 @@ function ran_ecwid_release_files( $root ) {
  * @throws RuntimeException When version sources differ.
  */
 function ran_ecwid_release_validate_versions( $root, $version ) {
-	$plugin_file = file_get_contents( $root . '/ran-ecwid-shop-teaser.php' );
+	$plugin_file = file_get_contents( $root . '/ran-shop-teaser-for-ecwid.php' );
 	$package     = file_get_contents( $root . '/package.json' );
-	$pot         = file_get_contents( $root . '/languages/ran-ecwid-shop-teaser.pot' );
+	$pot         = file_get_contents( $root . '/languages/ran-shop-teaser-for-ecwid.pot' );
 	$readme      = file_get_contents( $root . '/readme.txt' );
 
 	if (
@@ -99,7 +99,7 @@ function ran_ecwid_release_validate_versions( $root, $version ) {
 		false === $readme ||
 		! str_contains( $plugin_file, "RAN_ECWID_SHOP_TEASER_VERSION', '" . $version . "'" ) ||
 		! preg_match( '/"version"\s*:\s*"' . preg_quote( $version, '/' ) . '"/', $package ) ||
-		! str_contains( $pot, 'Project-Id-Version: RAN Ecwid Shop Teaser ' . $version ) ||
+		! str_contains( $pot, 'Project-Id-Version: RAN Shop Teaser for Ecwid ' . $version ) ||
 		! preg_match( '/^Stable tag:\s*' . preg_quote( $version, '/' ) . '\s*$/mi', $readme )
 	) {
 		throw new RuntimeException( 'Plugin header, runtime constant, readme.txt, package.json, and POT project version must agree.' );
@@ -202,7 +202,7 @@ function ran_ecwid_release_validate_archive( $archive_path, $files, $version ) {
 		throw new RuntimeException( 'Release archive contents do not match the approved runtime file list.' );
 	}
 
-	$plugin_file = $archive->getFromName( RAN_ECWID_RELEASE_SLUG . '/ran-ecwid-shop-teaser.php' );
+	$plugin_file = $archive->getFromName( RAN_ECWID_RELEASE_SLUG . '/ran-shop-teaser-for-ecwid.php' );
 	$readme      = $archive->getFromName( RAN_ECWID_RELEASE_SLUG . '/readme.txt' );
 	$archive->close();
 

@@ -1,14 +1,14 @@
 <?php
 /**
- * Plugin Name: RAN Ecwid Shop Teaser
- * Plugin URI: https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser
+ * Plugin Name: RAN Shop Teaser for Ecwid
+ * Plugin URI: https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid
  * Description: A dynamic Ecwid product-grid block with editor previews, caching, and theme-independent baseline styling.
  * x-release-please-start-version
  * Version: 1.3.2
  * x-release-please-end
- * Author: RAN
+ * Author: Rockets Are Nostalgic
  * Author URI: https://github.com/RocketsAreNostalgic/
- * Text Domain: ran-ecwid-shop-teaser
+ * Text Domain: ran-shop-teaser-for-ecwid
  * Domain Path: /languages
  * Requires at least: 6.5
  * Requires PHP: 8.0

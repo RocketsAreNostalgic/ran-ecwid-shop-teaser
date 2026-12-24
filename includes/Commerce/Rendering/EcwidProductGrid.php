@@ -77,7 +77,7 @@ final class EcwidProductGrid {
 							<p class="ran-ecwid-shop-teaser-card__price"><?php echo esc_html( $product['price'] ); ?></p>
 						<?php endif; ?>
 						<?php if ( ! $is_available ) : ?>
-							<p class="ran-ecwid-shop-teaser-card__availability"><?php esc_html_e( 'Unavailable', 'ran-ecwid-shop-teaser' ); ?></p>
+							<p class="ran-ecwid-shop-teaser-card__availability"><?php esc_html_e( 'Unavailable', 'ran-shop-teaser-for-ecwid' ); ?></p>
 						<?php endif; ?>
 					</a>
 				</article>
@@ -534,7 +534,7 @@ final class EcwidProductGrid {
 		}
 
 		if ( '' === $message ) {
-			$message = __( 'No Ecwid products are available for this grid.', 'ran-ecwid-shop-teaser' );
+			$message = __( 'No Ecwid products are available for this grid.', 'ran-shop-teaser-for-ecwid' );
 		}
 
 		return sprintf(

@@ -46,7 +46,7 @@ final class Client {
 				'ran_ecwid_shop_teaser_missing_credentials',
 				__(
 					'Activate and configure the official Ecwid plugin, or provide an Ecwid store ID and API token through the ran_ecwid_shop_teaser_store_id and ran_ecwid_shop_teaser_token filters.',
-					'ran-ecwid-shop-teaser'
+					'ran-shop-teaser-for-ecwid'
 				)
 			);
 		}
@@ -84,7 +84,7 @@ final class Client {
 		if ( 200 !== $status_code ) {
 			return new \WP_Error(
 				'ran_ecwid_shop_teaser_bad_response',
-				__( 'Ecwid returned an unexpected response.', 'ran-ecwid-shop-teaser' ),
+				__( 'Ecwid returned an unexpected response.', 'ran-shop-teaser-for-ecwid' ),
 				array( 'status' => $status_code )
 			);
 		}
@@ -92,7 +92,7 @@ final class Client {
 		$data = json_decode( wp_remote_retrieve_body( $response ) );
 
 		if ( ! is_object( $data ) ) {
-			return new \WP_Error( 'ran_ecwid_shop_teaser_bad_json', __( 'Ecwid returned invalid JSON.', 'ran-ecwid-shop-teaser' ) );
+			return new \WP_Error( 'ran_ecwid_shop_teaser_bad_json', __( 'Ecwid returned invalid JSON.', 'ran-shop-teaser-for-ecwid' ) );
 		}
 
 		return $data;

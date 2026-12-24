@@ -62,7 +62,7 @@ final class ProductRepository {
 			return array(
 				'products' => array(),
 				'source'   => 'missing-category',
-				'message'  => __( 'Choose an Ecwid category before publishing this product grid.', 'ran-ecwid-shop-teaser' ),
+				'message'  => __( 'Choose an Ecwid category before publishing this product grid.', 'ran-shop-teaser-for-ecwid' ),
 			);
 		}
 
@@ -83,7 +83,7 @@ final class ProductRepository {
 		if ( false !== $cached_failure ) {
 			$message = is_string( $cached_failure ) && '' !== $cached_failure
 				? $cached_failure
-				: __( 'Ecwid is temporarily unavailable.', 'ran-ecwid-shop-teaser' );
+				: __( 'Ecwid is temporarily unavailable.', 'ran-shop-teaser-for-ecwid' );
 
 			return $this->fallback_response( $query, $message, $attributes );
 		}
@@ -104,7 +104,7 @@ final class ProductRepository {
 
 		$message = '' !== $this->last_error_message
 			? $this->last_error_message
-			: __( 'Ecwid product data could not be loaded.', 'ran-ecwid-shop-teaser' );
+			: __( 'Ecwid product data could not be loaded.', 'ran-shop-teaser-for-ecwid' );
 
 		set_transient( $this->negative_cache_key( $query ), $message, 2 * MINUTE_IN_SECONDS );
 		$this->maybe_log_fallback_message( $query, $message );
@@ -125,7 +125,7 @@ final class ProductRepository {
 			return array(
 				'products' => array(),
 				'source'   => 'missing-category',
-				'message'  => __( 'Choose an Ecwid category before refreshing this product grid.', 'ran-ecwid-shop-teaser' ),
+				'message'  => __( 'Choose an Ecwid category before refreshing this product grid.', 'ran-shop-teaser-for-ecwid' ),
 			);
 		}
 
@@ -151,7 +151,7 @@ final class ProductRepository {
 
 		$message = '' !== $this->last_error_message
 			? $this->last_error_message
-			: __( 'Ecwid product data could not be loaded.', 'ran-ecwid-shop-teaser' );
+			: __( 'Ecwid product data could not be loaded.', 'ran-shop-teaser-for-ecwid' );
 
 		set_transient( $this->negative_cache_key( $query ), $message, 2 * MINUTE_IN_SECONDS );
 		$this->maybe_log_fallback_message( $query, $message );
@@ -228,7 +228,7 @@ final class ProductRepository {
 		$cards = $this->normalize_result( $result, $query );
 
 		if ( empty( $cards ) && '' === $this->last_error_message ) {
-			$this->last_error_message = __( 'Ecwid returned no matching products for this category.', 'ran-ecwid-shop-teaser' );
+			$this->last_error_message = __( 'Ecwid returned no matching products for this category.', 'ran-shop-teaser-for-ecwid' );
 		}
 
 		return ! empty( $cards ) ? $cards : false;
@@ -248,7 +248,7 @@ final class ProductRepository {
 		if ( 0 < $status_code ) {
 			return sprintf(
 				/* translators: 1: HTTP status code. 2: Error message. */
-				__( 'Direct Ecwid REST request failed with HTTP %1$d: %2$s', 'ran-ecwid-shop-teaser' ),
+				__( 'Direct Ecwid REST request failed with HTTP %1$d: %2$s', 'ran-shop-teaser-for-ecwid' ),
 				$status_code,
 				$message
 			);
@@ -256,7 +256,7 @@ final class ProductRepository {
 
 		return sprintf(
 			/* translators: %s: Error message. */
-			__( 'Direct Ecwid REST request failed: %s', 'ran-ecwid-shop-teaser' ),
+			__( 'Direct Ecwid REST request failed: %s', 'ran-shop-teaser-for-ecwid' ),
 			$message
 		);
 	}
@@ -275,7 +275,7 @@ final class ProductRepository {
 
 		error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			sprintf(
-				'[ran-ecwid-shop-teaser] Ecwid product grid fallback for store %d, category %d, limit %d: %s',
+				'[ran-shop-teaser-for-ecwid] Ecwid product grid fallback for store %d, category %d, limit %d: %s',
 				absint( $query['store_id'] ?? 0 ),
 				absint( $query['category'] ?? 0 ),
 				absint( $query['limit'] ?? 0 ),

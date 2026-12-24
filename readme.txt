@@ -1,4 +1,4 @@
-=== RAN Ecwid Shop Teaser ===
+=== RAN Shop Teaser for Ecwid ===
 Contributors: rocketsarenostalgic
 Tags: ecwid, products, shop, block, gutenberg
 Requires at least: 6.5
@@ -14,7 +14,7 @@ Display a configurable Ecwid product grid with editor previews, caching, and the
 
 == Description ==
 
-RAN Ecwid Shop Teaser provides the `ran/ecwid-shop-teaser` dynamic block in the core Widgets category. Choose an Ecwid category and the block renders accessible product cards with a single product link per card.
+RAN Shop Teaser for Ecwid provides the `ran/ecwid-shop-teaser` dynamic block in the core Widgets category. Choose an Ecwid category and the block renders accessible product cards with a single product link per card.
 
 The official Ecwid plugin is the default credential provider, but the plugin can instead receive a store ID, token, product URL, query, and fallback cards through documented WordPress filters. This lets a site use a companion plugin without hard-coding a theme dependency.
 
@@ -23,15 +23,15 @@ When Ecwid is unavailable, public visitors receive only cached or filter-provide
 == Installation ==
 
 1. Upload the complete plugin ZIP through **Plugins > Add New > Upload Plugin**, or install it in the normal WordPress plugins directory.
-2. Activate **RAN Ecwid Shop Teaser**.
+2. Activate **RAN Shop Teaser for Ecwid**.
 3. Configure the official Ecwid plugin, or provide credentials with the documented filters.
-4. Add **Ecwid Shop Teaser** from the Widgets category and choose an Ecwid category ID.
+4. Add **RAN Shop Teaser for Ecwid** from the Widgets category and choose an Ecwid category ID.
 
 == Frequently Asked Questions ==
 
 = Does this require the Ecwid WordPress plugin? =
 
-No. The Ecwid plugin is the default integration, but a companion plugin or site code can supply credentials and product cards through RAN Ecwid Shop Teaser filters.
+No. The Ecwid plugin is the default integration, but a companion plugin or site code can supply credentials and product cards through RAN Shop Teaser for Ecwid filters.
 
 = Does this plugin add shop pages or checkout? =
 

@@ -73,20 +73,20 @@ final class EcwidPluginAdapter {
 		$status   = $this->get_api_status();
 
 		if ( 0 >= $store_id ) {
-			return __( 'Ecwid store ID is missing.', 'ran-ecwid-shop-teaser' );
+			return __( 'Ecwid store ID is missing.', 'ran-shop-teaser-for-ecwid' );
 		}
 
 		if ( '' === $token ) {
 			return sprintf(
 				/* translators: %s: Ecwid plugin API status code. */
-				__( 'Ecwid API token is missing or invalid. Plugin status: %s.', 'ran-ecwid-shop-teaser' ),
+				__( 'Ecwid API token is missing or invalid. Plugin status: %s.', 'ran-shop-teaser-for-ecwid' ),
 				$status
 			);
 		}
 
 		return sprintf(
 			/* translators: %s: Ecwid plugin API status code. */
-			__( 'Ecwid plugin did not return products. Plugin status: %s.', 'ran-ecwid-shop-teaser' ),
+			__( 'Ecwid plugin did not return products. Plugin status: %s.', 'ran-shop-teaser-for-ecwid' ),
 			$status
 		);
 	}

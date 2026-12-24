@@ -1,6 +1,6 @@
 {
-	"name": "rocketsarenostalgic/ran-ecwid-shop-teaser",
-	"description": "Development tools for RAN Ecwid Shop Teaser.",
+	"name": "rocketsarenostalgic/ran-shop-teaser-for-ecwid",
+	"description": "Development tools for RAN Shop Teaser for Ecwid.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"repositories": [

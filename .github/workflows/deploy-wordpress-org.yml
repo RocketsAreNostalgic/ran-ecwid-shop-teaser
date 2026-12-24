@@ -105,7 +105,7 @@ jobs:
                   set -euo pipefail
                   test "$(git rev-parse HEAD)" = "$ADMITTED_SHA"
                   version="${TAG_NAME#v}"
-                  archive="ran-ecwid-shop-teaser-${version}.zip"
+                  archive="ran-shop-teaser-for-ecwid-${version}.zip"
                   checksum="${archive}.sha256"
                   mkdir -p dist
                   for asset in "$archive" "$checksum"; do gh release download "$TAG_NAME" --pattern "$asset" --dir dist --repo "$GITHUB_REPOSITORY"; done
@@ -133,4 +133,4 @@ jobs:
                   version="${TAG_NAME#v}"
                   options=()
                   [[ "$SYNC_LISTING_ASSETS" == true ]] && options+=(--sync-assets)
-                  bash scripts/deploy-wordpress-org.sh "dist/ran-ecwid-shop-teaser-${version}.zip" "dist/ran-ecwid-shop-teaser-${version}.zip.sha256" "${options[@]}"
+                  bash scripts/deploy-wordpress-org.sh "dist/ran-shop-teaser-for-ecwid-${version}.zip" "dist/ran-shop-teaser-for-ecwid-${version}.zip.sha256" "${options[@]}"

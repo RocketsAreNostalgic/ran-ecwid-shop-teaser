@@ -4,14 +4,14 @@
 	"packages": {
 		".": {
 			"release-type": "php",
-			"package-name": "ran-ecwid-shop-teaser",
+			"package-name": "ran-shop-teaser-for-ecwid",
 			"changelog-path": "CHANGELOG.md",
 			"include-component-in-tag": false,
 			"include-v-in-tag": true,
 			"extra-files": [
 				{
 					"type": "generic",
-					"path": "ran-ecwid-shop-teaser.php"
+					"path": "ran-shop-teaser-for-ecwid.php"
 				},
 				{
 					"type": "generic",
@@ -24,7 +24,7 @@
 				},
 				{
 					"type": "generic",
-					"path": "languages/ran-ecwid-shop-teaser.pot"
+					"path": "languages/ran-shop-teaser-for-ecwid.pot"
 				}
 			],
 			"draft-pull-request": true
