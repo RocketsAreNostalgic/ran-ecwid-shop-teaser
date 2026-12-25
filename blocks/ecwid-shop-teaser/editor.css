@@ -197,6 +197,8 @@
 }
 
 .ran-ecwid-shop-teaser-editor .ran-ecwid-shop-teaser-card {
+	inline-size: auto;
+	max-inline-size: 100%;
 	min-inline-size: 0;
 	text-align: var(--ran-ecwid-shop-teaser--text-align, center);
 }

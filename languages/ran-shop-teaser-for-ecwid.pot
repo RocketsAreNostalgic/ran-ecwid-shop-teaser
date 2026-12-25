@@ -108,7 +108,7 @@ msgstr ""
 msgid "Unavailable"
 msgstr ""
 
-#: includes/Commerce/Rendering/EcwidProductGrid.php:518
+#: includes/Commerce/Rendering/EcwidProductGrid.php:519
 msgid "No Ecwid products are available for this grid."
 msgstr ""
 

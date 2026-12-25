@@ -82,10 +82,11 @@ final class EcwidProductGrid {
 					</a>
 				</article>
 			<?php endforeach; ?>
-			<?php if ( self::should_render_debug_notice( $message ) ) : ?>
-				<p class="ran-ecwid-shop-teaser__notice"><?php echo esc_html( $message ); ?></p>
-			<?php endif; ?>
 		</div>
+		<?php // Kept outside the grid, where it would hold empty columns open. ?>
+		<?php if ( self::should_render_debug_notice( $message ) ) : ?>
+			<p class="ran-ecwid-shop-teaser__notice"><?php echo esc_html( $message ); ?></p>
+		<?php endif; ?>
 		<?php
 		return (string) ob_get_clean();
 	}
