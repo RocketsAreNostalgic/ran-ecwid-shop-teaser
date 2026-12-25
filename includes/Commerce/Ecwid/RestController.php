@@ -44,6 +44,25 @@ final class RestController {
 				'args'                => self::route_args(),
 			)
 		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/ecwid-shop-teaser/categories',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( self::class, 'list_categories' ),
+				'permission_callback' => array( self::class, 'can_refresh' ),
+			)
+		);
+	}
+
+	/**
+	 * List the store's categories for the block's category setting.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function list_categories() {
+		return rest_ensure_response( ( new CategoryRepository() )->get_categories() );
 	}
 
 	/**
@@ -80,7 +99,7 @@ final class RestController {
 	}
 
 	/**
-	 * Check whether the current user can refresh product-grid caches.
+	 * Check whether the current user can use the block's editor routes.
 	 *
 	 * @return bool
 	 */

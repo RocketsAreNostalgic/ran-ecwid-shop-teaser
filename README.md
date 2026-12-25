@@ -42,13 +42,15 @@ different plugins, so the old one won't update to this one. On each site:
 
 ## Usage
 
-Insert **RAN Shop Teaser for Ecwid** from the core `Widgets` category. Select the
-desired category and product count in the block inspector. Published visitors
-receive cards from Ecwid when available, then the last-good cache or valid
-filter-provided fallback cards.
+Insert **RAN Shop Teaser for Ecwid** from the core `Widgets` category. Choose a
+category and the number of products in the block inspector. The list includes
+categories that are hidden in your shop, and shows a box for the category ID
+when it can't be loaded. Published visitors receive cards from Ecwid when
+available, then the last-good cache or valid filter-provided fallback cards.
 
 The editor uses these routes:
 
+- `GET /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/categories`
 - `POST /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/preview`
 - `POST /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/refresh`
 

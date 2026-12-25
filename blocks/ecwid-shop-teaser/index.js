@@ -12,10 +12,12 @@ import { registerBlockType } from '@wordpress/blocks';
 import {
 	Button,
 	ColorIndicator,
+	ComboboxControl,
 	Dropdown,
 	FontSizePicker,
 	PanelBody,
 	RangeControl,
+	Spinner,
 	TextControl,
 	ToggleControl,
 	__experimentalBoxControl as BoxControl,
@@ -32,7 +34,7 @@ import {
 	useEffect,
 	useState,
 } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 import './editor.css';
 import './style.css';
@@ -1029,14 +1031,16 @@ function EcwidProductGridEdit(props) {
 					title: __('Ecwid products', 'ran-shop-teaser-for-ecwid'),
 					initialOpen: true,
 				},
-				el(TextControl, {
-					label: __('Ecwid category ID', 'ran-shop-teaser-for-ecwid'),
-					type: 'number',
-					value: attributes.categoryId || '',
-					onChange(value) {
-						setNumberAttribute('categoryId', value);
-					},
-				}),
+				el(
+					'div',
+					{ className: 'ran-ecwid-shop-teaser-editor__category' },
+					el(CategoryControl, {
+						categoryId: attributes.categoryId,
+						onChange(value) {
+							setNumberAttribute('categoryId', value);
+						},
+					})
+				),
 				el(RangeControl, {
 					label: __('Maximum products', 'ran-shop-teaser-for-ecwid'),
 					value: attributes.limit || 12,
@@ -1142,6 +1146,110 @@ registerBlockType('ran/ecwid-shop-teaser', {
 	},
 });
 
+let categoriesRequest = null;
+
+/**
+ * Load the store's categories once per editor session, and retry after a failure.
+ *
+ * @return {Promise<Array<{id: number, label: string}>>} Categories.
+ */
+function loadCategories() {
+	if (!categoriesRequest) {
+		categoriesRequest = apiFetch({
+			path: '/ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/categories',
+		}).catch(function (error) {
+			categoriesRequest = null;
+			throw error;
+		});
+	}
+
+	return categoriesRequest;
+}
+
+/**
+ * Choose a category by name, or by ID when the list isn't available.
+ *
+ * @param {Object}   props            Component props.
+ * @param {number}   props.categoryId Selected category ID.
+ * @param {Function} props.onChange   Called with the new category ID.
+ * @return {Object} Category control.
+ */
+function CategoryControl(props) {
+	const [categories, setCategories] = useState(null);
+
+	useEffect(function () {
+		let isCurrent = true;
+
+		loadCategories()
+			.catch(function () {
+				return [];
+			})
+			.then(function (loaded) {
+				if (isCurrent) {
+					setCategories(loaded);
+				}
+			});
+
+		return function () {
+			isCurrent = false;
+		};
+	}, []);
+
+	if (!categories) {
+		return el(
+			'p',
+			null,
+			el(Spinner),
+			__('Loading Ecwid categories', 'ran-shop-teaser-for-ecwid')
+		);
+	}
+
+	if (!categories.length) {
+		return el(TextControl, {
+			label: __('Ecwid category ID', 'ran-shop-teaser-for-ecwid'),
+			help: __(
+				'Your Ecwid categories could not be listed, so enter the ID instead.',
+				'ran-shop-teaser-for-ecwid'
+			),
+			type: 'number',
+			value: props.categoryId || '',
+			onChange: props.onChange,
+		});
+	}
+
+	const options = categories.map(function (category) {
+		return { value: String(category.id), label: category.label };
+	});
+	const value = props.categoryId ? String(props.categoryId) : null;
+
+	if (
+		value &&
+		!options.some(function (option) {
+			return option.value === value;
+		})
+	) {
+		options.unshift({
+			value,
+			label: sprintf(
+				/* translators: %s: Ecwid category ID. */
+				__(
+					'Category %s (not found in your shop)',
+					'ran-shop-teaser-for-ecwid'
+				),
+				value
+			),
+		});
+	}
+
+	return el(ComboboxControl, {
+		__next40pxDefaultSize: true,
+		label: __('Ecwid category', 'ran-shop-teaser-for-ecwid'),
+		value,
+		options,
+		onChange: props.onChange,
+	});
+}
+
 function ProductGridPreview(props) {
 	const attributes = props.attributes;
 	const editorSettings = props.editorSettings || {};
@@ -1150,7 +1258,7 @@ function ProductGridPreview(props) {
 	const message = props.message || '';
 	const previewLabel = attributes.categoryId
 		? __('Ecwid category preview', 'ran-shop-teaser-for-ecwid')
-		: __('Set an Ecwid category ID', 'ran-shop-teaser-for-ecwid');
+		: __('Choose an Ecwid category', 'ran-shop-teaser-for-ecwid');
 	const statusLabel = isLoading
 		? __('Loading Ecwid products', 'ran-shop-teaser-for-ecwid')
 		: previewLabel;

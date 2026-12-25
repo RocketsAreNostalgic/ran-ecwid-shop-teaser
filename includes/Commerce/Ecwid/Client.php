@@ -38,6 +38,27 @@ final class Client {
 	 * @return object|\WP_Error
 	 */
 	public function search_products( $params ) {
+		return $this->get( 'products', $params );
+	}
+
+	/**
+	 * Get one page of categories.
+	 *
+	 * @param array<string,mixed> $params Request parameters.
+	 * @return object|\WP_Error
+	 */
+	public function get_categories( $params ) {
+		return $this->get( 'categories', $params );
+	}
+
+	/**
+	 * Read a list from the Ecwid catalog.
+	 *
+	 * @param string              $resource_name Catalog resource, either products or categories.
+	 * @param array<string,mixed> $params Request parameters.
+	 * @return object|\WP_Error
+	 */
+	private function get( $resource_name, $params ) {
 		$store_id = $this->credentials->get_store_id();
 		$token    = $this->credentials->get_token();
 
@@ -59,8 +80,9 @@ final class Client {
 				}
 			),
 			sprintf(
-				'https://app.ecwid.com/api/v3/%d/products',
-				$store_id
+				'https://app.ecwid.com/api/v3/%1$d/%2$s',
+				$store_id,
+				$resource_name
 			)
 		);
 
@@ -93,6 +115,10 @@ final class Client {
 
 		if ( ! is_object( $data ) ) {
 			return new \WP_Error( 'ran_ecwid_shop_teaser_bad_json', __( 'Ecwid returned invalid JSON.', 'ran-shop-teaser-for-ecwid' ) );
+		}
+
+		if ( ! isset( $data->items ) || ! is_array( $data->items ) ) {
+			return new \WP_Error( 'ran_ecwid_shop_teaser_bad_response', __( 'Ecwid returned an unexpected response.', 'ran-shop-teaser-for-ecwid' ) );
 		}
 
 		return $data;

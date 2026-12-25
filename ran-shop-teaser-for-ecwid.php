@@ -31,6 +31,7 @@ require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Blocks.php';
 require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/EcwidPluginAdapter.php';
 require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/Credentials.php';
 require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/Client.php';
+require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/CategoryRepository.php';
 require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/ProductRepository.php';
 require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Ecwid/RestController.php';
 require_once RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'includes/Commerce/Rendering/EcwidProductGrid.php';
