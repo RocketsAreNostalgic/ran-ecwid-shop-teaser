@@ -677,18 +677,6 @@ function getImageMarginInline(textAlign) {
 	return 'auto';
 }
 
-function getJustifyContent(textAlign) {
-	if (textAlign === 'left') {
-		return 'flex-start';
-	}
-
-	if (textAlign === 'right') {
-		return 'flex-end';
-	}
-
-	return 'center';
-}
-
 function getImageShapeShortLabel(value) {
 	if (value === 'square') {
 		return __('Square', 'ran-shop-teaser-for-ecwid');
@@ -758,8 +746,6 @@ function getPresentationStyle(attributes, editorSettings = {}) {
 			getCardWidthValue(attributes),
 		'--ran-ecwid-shop-teaser--image-margin-inline': imageMarginInline,
 		'--ran-ecwid-shop-teaser--text-align': textAlign,
-		'--ran-ecwid-shop-teaser--justify-content':
-			getJustifyContent(textAlign),
 		'--ran-ecwid-shop-teaser--title-font-size':
 			getCustomPixelSize(attributes.titleCustomSize, 96) ||
 			titleSizeValues[titleSize] ||
