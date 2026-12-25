@@ -42,14 +42,18 @@ different plugins, so the old one won't update to this one. On each site:
 
 ## Usage
 
-Insert **RAN Shop Teaser for Ecwid** from the core `Widgets` category. Select the
-desired category and product count in the block inspector. Published visitors
-receive cards from Ecwid when available. If Ecwid fails, they receive the
-last-good cache or valid filter-provided fallback cards. If Ecwid answers but
-the category has nothing available, visitors see no products.
+Insert **RAN Shop Teaser for Ecwid** from the core `Widgets` category. Choose a
+category and the number of products in the block inspector. The list includes
+categories that are hidden in your shop. If it can't be loaded, or the shop has
+1,000 categories or more, enter the category ID instead.
+
+Published visitors receive cards from Ecwid when available. If Ecwid fails, they
+receive the last-good cache or valid filter-provided fallback cards. If Ecwid
+answers but the category has nothing available, visitors see no products.
 
 The editor uses these routes:
 
+- `GET /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/categories`
 - `POST /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/preview`
 - `POST /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/refresh`
 
@@ -58,9 +62,10 @@ The editor uses these routes:
 The plugin optionally retrieves product data from the Ecwid REST API through
 the official Ecwid WordPress plugin or credentials supplied by its filters.
 That request sends the configured store ID, API token, category ID, and product
-query to Ecwid; it is made server-to-server and does not expose the API token
-to visitors. Sites using this integration are responsible for reviewing
-[Ecwid's terms of service](https://www.ecwid.com/terms-of-service) and
+query to Ecwid. In the block editor, the plugin also requests the names of the
+store's categories. Both requests are made server-to-server and do not expose
+the API token to visitors. Sites using this integration are responsible for
+reviewing [Ecwid's terms of service](https://www.ecwid.com/terms-of-service) and
 [privacy policy](https://www.ecwid.com/privacy-policy).
 
 ## Development

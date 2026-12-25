@@ -25,7 +25,7 @@ When Ecwid is unavailable, public visitors receive only cached or filter-provide
 1. Upload the complete plugin ZIP through **Plugins > Add New > Upload Plugin**, or install it in the normal WordPress plugins directory.
 2. Activate **RAN Shop Teaser for Ecwid**.
 3. Configure the official Ecwid plugin, or provide credentials with the documented filters.
-4. Add **RAN Shop Teaser for Ecwid** from the Widgets category and choose an Ecwid category ID.
+4. Add **RAN Shop Teaser for Ecwid** from the Widgets category and choose an Ecwid category.
 
 == Frequently Asked Questions ==
 
@@ -39,7 +39,7 @@ No. It renders product teaser cards that link to product URLs supplied by Ecwid 
 
 == External services ==
 
-This plugin can connect to the [Ecwid REST API](https://api-docs.ecwid.com/reference/rest-api-v3) to retrieve product data. When configured, it sends the Ecwid store ID, API token, category ID, and product query to Ecwid from the WordPress server. The token is never sent to site visitors. The service is governed by [Ecwid's terms of service](https://www.ecwid.com/terms-of-service) and [privacy policy](https://www.ecwid.com/privacy-policy).
+This plugin can connect to the [Ecwid REST API](https://api-docs.ecwid.com/reference/rest-api-v3) to retrieve product data. When configured, it sends the Ecwid store ID, API token, category ID, and product query to Ecwid from the WordPress server. In the block editor, it also requests the names of the store's categories. The token is never sent to site visitors. The service is governed by [Ecwid's terms of service](https://www.ecwid.com/terms-of-service) and [privacy policy](https://www.ecwid.com/privacy-policy).
 
 == Changelog ==
 
