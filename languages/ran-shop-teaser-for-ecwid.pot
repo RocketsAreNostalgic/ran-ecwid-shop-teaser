@@ -43,14 +43,18 @@ msgstr ""
 msgid "RAN Shop Teaser for Ecwid could not register because its compiled build assets are missing. Reinstall the complete plugin package, including build/blocks/."
 msgstr ""
 
+#: includes/Commerce/Ecwid/CategoryRepository.php:52
+msgid "This shop has too many categories to list."
+msgstr ""
+
 #. translators: %d: Ecwid category ID.
-#: includes/Commerce/Ecwid/CategoryRepository.php:114
+#: includes/Commerce/Ecwid/CategoryRepository.php:126
 #, php-format
 msgid "Category %d"
 msgstr ""
 
 #. translators: %s: category name.
-#: includes/Commerce/Ecwid/CategoryRepository.php:123
+#: includes/Commerce/Ecwid/CategoryRepository.php:135
 #, php-format
 msgid "%s (hidden in your shop)"
 msgstr ""
@@ -125,275 +129,275 @@ msgstr ""
 msgid "No Ecwid products are available for this grid."
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:45
+#: blocks/ecwid-shop-teaser/index.js:46
 msgid "Landscape 3:2"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:46
+#: blocks/ecwid-shop-teaser/index.js:47
 msgid "Square 1:1"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:47
+#: blocks/ecwid-shop-teaser/index.js:48
 msgid "Portrait 4:5"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:50
+#: blocks/ecwid-shop-teaser/index.js:51
 msgid "Crop to fill"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:51
+#: blocks/ecwid-shop-teaser/index.js:52
 msgid "Fit inside"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:55
+#: blocks/ecwid-shop-teaser/index.js:56
 msgid "Square corners"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:58
+#: blocks/ecwid-shop-teaser/index.js:59
 msgid "Soft corners"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:59
-#: blocks/ecwid-shop-teaser/index.js:700
+#: blocks/ecwid-shop-teaser/index.js:60
+#: blocks/ecwid-shop-teaser/index.js:701
 msgid "Round"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:62
+#: blocks/ecwid-shop-teaser/index.js:63
 msgid "Align left"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:63
+#: blocks/ecwid-shop-teaser/index.js:64
 msgid "Align center"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:64
+#: blocks/ecwid-shop-teaser/index.js:65
 msgid "Align right"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:68
-#: blocks/ecwid-shop-teaser/index.js:112
+#: blocks/ecwid-shop-teaser/index.js:69
+#: blocks/ecwid-shop-teaser/index.js:113
 msgid "Small"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:73
-#: blocks/ecwid-shop-teaser/index.js:117
+#: blocks/ecwid-shop-teaser/index.js:74
+#: blocks/ecwid-shop-teaser/index.js:118
 msgid "Medium"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:78
-#: blocks/ecwid-shop-teaser/index.js:122
+#: blocks/ecwid-shop-teaser/index.js:79
+#: blocks/ecwid-shop-teaser/index.js:123
 msgid "Large"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:83
-#: blocks/ecwid-shop-teaser/index.js:127
+#: blocks/ecwid-shop-teaser/index.js:84
+#: blocks/ecwid-shop-teaser/index.js:128
 msgid "Extra Large"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:90
+#: blocks/ecwid-shop-teaser/index.js:91
 msgid "Uppercase"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:95
+#: blocks/ecwid-shop-teaser/index.js:96
 msgid "Normal case"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:100
+#: blocks/ecwid-shop-teaser/index.js:101
 msgid "Lowercase"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:105
+#: blocks/ecwid-shop-teaser/index.js:106
 msgid "Capitalize"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:693
+#: blocks/ecwid-shop-teaser/index.js:694
 msgid "Square"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:697
+#: blocks/ecwid-shop-teaser/index.js:698
 msgid "Soft"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:938
+#: blocks/ecwid-shop-teaser/index.js:939
 msgid "Product cache refresh failed."
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:994
+#: blocks/ecwid-shop-teaser/index.js:995
 msgid "Product preview could not be loaded."
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1031
+#: blocks/ecwid-shop-teaser/index.js:1032
 msgid "Ecwid products"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1045
+#: blocks/ecwid-shop-teaser/index.js:1046
 msgid "Maximum products"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1054
+#: blocks/ecwid-shop-teaser/index.js:1055
 msgid "Show unavailable products"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1066
+#: blocks/ecwid-shop-teaser/index.js:1067
 msgid "Fresh cache seconds"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1079
+#: blocks/ecwid-shop-teaser/index.js:1080
 msgid "Allow filter-provided fallback products"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1101
+#: blocks/ecwid-shop-teaser/index.js:1102
 msgid "Refreshing…"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1102
+#: blocks/ecwid-shop-teaser/index.js:1103
 msgid "Refresh Ecwid data"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1203
-msgid "Loading Ecwid categories"
-msgstr ""
-
-#: blocks/ecwid-shop-teaser/index.js:1209
-msgid "Ecwid category ID"
-msgstr ""
-
-#: blocks/ecwid-shop-teaser/index.js:1210
-msgid "Your Ecwid categories could not be listed, so enter the ID instead."
-msgstr ""
-
 #. translators: %s: Ecwid category ID.
-#: blocks/ecwid-shop-teaser/index.js:1235
+#: blocks/ecwid-shop-teaser/index.js:1219
 #, js-format
 msgid "Category %s (not found in your shop)"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1246
+#: blocks/ecwid-shop-teaser/index.js:1238
+msgid "Loading Ecwid categories"
+msgstr ""
+
+#: blocks/ecwid-shop-teaser/index.js:1244
+msgid "Ecwid category ID"
+msgstr ""
+
+#: blocks/ecwid-shop-teaser/index.js:1245
+msgid "Your Ecwid categories could not be listed, so enter the ID instead."
+msgstr ""
+
+#: blocks/ecwid-shop-teaser/index.js:1257
 msgid "Ecwid category"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1260
+#: blocks/ecwid-shop-teaser/index.js:1271
 msgid "Ecwid category preview"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1261
+#: blocks/ecwid-shop-teaser/index.js:1272
 msgid "Choose an Ecwid category"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1263
+#: blocks/ecwid-shop-teaser/index.js:1274
 msgid "Loading Ecwid products"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1265
+#: blocks/ecwid-shop-teaser/index.js:1276
 msgid "Not set"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1303
-#: blocks/ecwid-shop-teaser/index.js:1564
+#: blocks/ecwid-shop-teaser/index.js:1314
+#: blocks/ecwid-shop-teaser/index.js:1575
 msgid "Image ratio"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1318
-#: blocks/ecwid-shop-teaser/index.js:1633
+#: blocks/ecwid-shop-teaser/index.js:1329
+#: blocks/ecwid-shop-teaser/index.js:1644
 msgid "Image shape"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1333
-#: blocks/ecwid-shop-teaser/index.js:1599
+#: blocks/ecwid-shop-teaser/index.js:1344
+#: blocks/ecwid-shop-teaser/index.js:1610
 msgid "Image fit"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1339
+#: blocks/ecwid-shop-teaser/index.js:1350
 msgid "Crop"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1340
+#: blocks/ecwid-shop-teaser/index.js:1351
 msgid "Fit"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1386
+#: blocks/ecwid-shop-teaser/index.js:1397
 msgid "Card min width"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1387
+#: blocks/ecwid-shop-teaser/index.js:1398
 msgid "Card gap"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1388
+#: blocks/ecwid-shop-teaser/index.js:1399
 msgid "Wrapper padding"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1392
+#: blocks/ecwid-shop-teaser/index.js:1403
 msgid "Wrapper margin"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1401
+#: blocks/ecwid-shop-teaser/index.js:1412
 msgid "Dimensions"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1533
+#: blocks/ecwid-shop-teaser/index.js:1544
 msgid "Reset dimensions"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1547
+#: blocks/ecwid-shop-teaser/index.js:1558
 msgid "Images"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1829
+#: blocks/ecwid-shop-teaser/index.js:1840
 msgid "Typography"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1846
-#: blocks/ecwid-shop-teaser/index.js:2227
-#: blocks/ecwid-shop-teaser/index.js:2235
+#: blocks/ecwid-shop-teaser/index.js:1857
+#: blocks/ecwid-shop-teaser/index.js:2238
+#: blocks/ecwid-shop-teaser/index.js:2246
 msgid "Text alignment"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1878
-#: blocks/ecwid-shop-teaser/index.js:1891
+#: blocks/ecwid-shop-teaser/index.js:1889
+#: blocks/ecwid-shop-teaser/index.js:1902
 msgid "Product title color"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1922
+#: blocks/ecwid-shop-teaser/index.js:1933
 msgid "Product title letter case"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:1961
-#: blocks/ecwid-shop-teaser/index.js:1976
+#: blocks/ecwid-shop-teaser/index.js:1972
+#: blocks/ecwid-shop-teaser/index.js:1987
 msgid "Product title font size"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:2012
-#: blocks/ecwid-shop-teaser/index.js:2029
+#: blocks/ecwid-shop-teaser/index.js:2023
+#: blocks/ecwid-shop-teaser/index.js:2040
 msgid "Product title font weight"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:2048
-#: blocks/ecwid-shop-teaser/index.js:2061
+#: blocks/ecwid-shop-teaser/index.js:2059
+#: blocks/ecwid-shop-teaser/index.js:2072
 msgid "Product title line height"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:2080
 #: blocks/ecwid-shop-teaser/index.js:2091
+#: blocks/ecwid-shop-teaser/index.js:2102
 msgid "Pricing color"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:2120
-#: blocks/ecwid-shop-teaser/index.js:2132
+#: blocks/ecwid-shop-teaser/index.js:2131
+#: blocks/ecwid-shop-teaser/index.js:2143
 msgid "Pricing font size"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:2165
-#: blocks/ecwid-shop-teaser/index.js:2179
+#: blocks/ecwid-shop-teaser/index.js:2176
+#: blocks/ecwid-shop-teaser/index.js:2190
 msgid "Pricing font weight"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:2195
-#: blocks/ecwid-shop-teaser/index.js:2205
+#: blocks/ecwid-shop-teaser/index.js:2206
+#: blocks/ecwid-shop-teaser/index.js:2216
 msgid "Pricing line height"
 msgstr ""
 
-#: blocks/ecwid-shop-teaser/index.js:2315
+#: blocks/ecwid-shop-teaser/index.js:2326
 msgid "Letter case"
 msgstr ""
 

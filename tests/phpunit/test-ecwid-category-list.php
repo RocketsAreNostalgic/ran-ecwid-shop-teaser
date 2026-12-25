@@ -165,6 +165,38 @@ class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Add the ID to categories that would otherwise look the same.
+	 *
+	 * @return void
+	 */
+	public function test_tells_categories_with_the_same_name_apart() {
+		$this->categories = array(
+			array(
+				'id'   => 8,
+				'name' => 'Banner',
+			),
+			array(
+				'id'   => 9,
+				'name' => 'Banner',
+			),
+		);
+
+		$this->assertSame( array( 'Banner #8', 'Banner #9' ), wp_list_pluck( $this->request_as( 'editor' )->get_data(), 'label' ) );
+	}
+
+	/**
+	 * Return an error, so the editor offers the ID box, instead of an incomplete list.
+	 *
+	 * @return void
+	 */
+	public function test_reports_a_store_with_too_many_categories() {
+		$this->categories = array_fill( 0, 1001, array( 'id' => 1 ) );
+		$response         = $this->request_as( 'editor' );
+
+		$this->assertSame( 'ran_ecwid_shop_teaser_too_many_categories', $response->get_data()['code'] );
+	}
+
+	/**
 	 * Return an error without credentials when Ecwid fails.
 	 *
 	 * @return void

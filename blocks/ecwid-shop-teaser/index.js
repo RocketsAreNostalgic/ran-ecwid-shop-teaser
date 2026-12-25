@@ -32,6 +32,7 @@ import {
 	createElement as el,
 	Fragment,
 	useEffect,
+	useMemo,
 	useState,
 } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
@@ -1195,10 +1196,44 @@ function CategoryControl(props) {
 		};
 	}, []);
 
+	const value = props.categoryId ? String(props.categoryId) : null;
+
+	// ComboboxControl compares options by identity, so a new array on every
+	// render would move the highlight back to the first match.
+	const options = useMemo(
+		function () {
+			const listed = (categories || []).map(function (category) {
+				return { value: String(category.id), label: category.label };
+			});
+
+			if (
+				value &&
+				!listed.some(function (option) {
+					return option.value === value;
+				})
+			) {
+				listed.unshift({
+					value,
+					label: sprintf(
+						/* translators: %s: Ecwid category ID. */
+						__(
+							'Category %s (not found in your shop)',
+							'ran-shop-teaser-for-ecwid'
+						),
+						value
+					),
+				});
+			}
+
+			return listed;
+		},
+		[categories, value]
+	);
+
 	if (!categories) {
 		return el(
 			'p',
-			null,
+			{ role: 'status' },
 			el(Spinner),
 			__('Loading Ecwid categories', 'ran-shop-teaser-for-ecwid')
 		);
@@ -1214,30 +1249,6 @@ function CategoryControl(props) {
 			type: 'number',
 			value: props.categoryId || '',
 			onChange: props.onChange,
-		});
-	}
-
-	const options = categories.map(function (category) {
-		return { value: String(category.id), label: category.label };
-	});
-	const value = props.categoryId ? String(props.categoryId) : null;
-
-	if (
-		value &&
-		!options.some(function (option) {
-			return option.value === value;
-		})
-	) {
-		options.unshift({
-			value,
-			label: sprintf(
-				/* translators: %s: Ecwid category ID. */
-				__(
-					'Category %s (not found in your shop)',
-					'ran-shop-teaser-for-ecwid'
-				),
-				value
-			),
 		});
 	}
 

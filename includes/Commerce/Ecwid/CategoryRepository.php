@@ -39,14 +39,19 @@ final class CategoryRepository {
 	 * Get categories sorted by path, such as "Clothing → T-shirts".
 	 *
 	 * Hidden categories are included because shops use them to pick products for
-	 * a page without listing the category in the shop itself.
+	 * a page without listing the category in the shop itself. A shop with more
+	 * categories than the limit gets an error rather than an incomplete list.
 	 *
 	 * @return array<int,array{id:int,label:string}>|\WP_Error
 	 */
 	public function get_categories() {
 		$categories = array();
 
-		for ( $page = 0; $page < self::MAX_PAGES; $page++ ) {
+		for ( $page = 0; ; $page++ ) {
+			if ( self::MAX_PAGES <= $page ) {
+				return new \WP_Error( 'ran_ecwid_shop_teaser_too_many_categories', __( 'This shop has too many categories to list.', 'ran-shop-teaser-for-ecwid' ) );
+			}
+
 			$result = $this->client->get_categories(
 				array(
 					'hidden_categories' => 'true',
@@ -78,12 +83,19 @@ final class CategoryRepository {
 			}
 		}
 
-		$list = array();
+		$labels = array();
 
 		foreach ( array_keys( $categories ) as $id ) {
+			$labels[ $id ] = $this->label( $id, $categories );
+		}
+
+		$uses = array_count_values( $labels );
+		$list = array();
+
+		foreach ( $labels as $id => $label ) {
 			$list[] = array(
 				'id'    => $id,
-				'label' => $this->label( $id, $categories ),
+				'label' => 1 < $uses[ $label ] ? $label . ' #' . $id : $label,
 			);
 		}
 
