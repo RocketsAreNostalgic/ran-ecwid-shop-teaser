@@ -41,6 +41,12 @@ No. It renders product teaser cards that link to product URLs supplied by Ecwid 
 
 This plugin can connect to the [Ecwid REST API](https://api-docs.ecwid.com/reference/rest-api-v3) to retrieve product data. When configured, it sends the Ecwid store ID, API token, category ID, and product query to Ecwid from the WordPress server. In the block editor, it also requests the names of the store's categories. The token is never sent to site visitors. The service is governed by [Ecwid's terms of service](https://www.ecwid.com/terms-of-service) and [privacy policy](https://www.ecwid.com/privacy-policy).
 
+== Screenshots ==
+
+1. A museum's exhibition page, with four products from its shop.
+2. The block in the editor, with its category and product settings.
+3. The same products with round photos and left-aligned text.
+
 == Changelog ==
 
 = 1.0.0 =
