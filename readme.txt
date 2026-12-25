@@ -44,7 +44,7 @@ You see your real products in the editor while you do this.
 
 = If Ecwid can't be reached =
 
-Visitors see the last products the block loaded, for up to a week. They never see an error message. If there's nothing saved to show, the block stays empty for them.
+Visitors see the last products the block loaded, for at least a week. They never see an error message. If there's nothing saved to show, the block stays empty for them.
 
 = What you need =
 
@@ -63,7 +63,7 @@ The block doesn't add a shop page, a cart or a checkout. Ecwid still does all of
 
 = Why is one of my products missing? =
 
-Check that it has a photo, because the block leaves out products without one. It also leaves out products that are sold out, unless you turn on **Show unavailable products**, and any that you've turned off in Ecwid.
+Check that it has a photo, because the block leaves out products without one. It also leaves out products that are sold out, unless you turn on **Show unavailable products**, and any that you've turned off in Ecwid. If your Ecwid settings hide sold-out products across the whole shop, they stay hidden here too.
 
 = I changed a product. Why does my page still show the old one? =
 
@@ -97,7 +97,7 @@ The products disappear from your pages. Your shop doesn't change. The plugin has
 
 This plugin gets your products from Ecwid by Lightspeed.
 
-* **When the block needs up-to-date products,** your site sends Ecwid your store ID, your API token, the category and how many products to show. This happens when someone visits a page with the block, or edits one. The plugin doesn't send Ecwid anything about the visitor, and never shows them your token.
+* **When the block needs up-to-date products,** your site sends Ecwid your store ID, your API token, the category, how many products to show and the address of your shop page. This happens when someone visits a page with the block, or edits one. The plugin doesn't send Ecwid anything about the visitor, and never shows them your token.
 * **When you choose a category in the editor,** your site also asks Ecwid for the names of your categories.
 * **When someone views the page,** their browser loads the product photos from the address Ecwid gives for each one, usually on Ecwid's servers. Like any image on another website, this shares their IP address with that server.
 
