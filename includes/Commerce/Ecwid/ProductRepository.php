@@ -160,7 +160,7 @@ final class ProductRepository {
 	 */
 	private function no_products_message( $products ) {
 		return empty( $products )
-			? __( 'Ecwid returned no matching products for this category.', 'ran-shop-teaser-for-ecwid' )
+			? __( 'This category has no products to show. Products need a photo, and must be in stock unless you show unavailable products.', 'ran-shop-teaser-for-ecwid' )
 			: '';
 	}
 
@@ -213,22 +213,40 @@ final class ProductRepository {
 	private function fetch_product_cards( $query ) {
 		$this->last_error_message = '';
 
-		$result = $this->adapter->search_products( $this->request_params( $query, false ) );
-		$cards  = $this->normalize_result( $result, $query );
+		$plugin_result = $this->adapter->search_products( $this->request_params( $query, false ) );
+		$cards         = $this->normalize_result( $plugin_result, $query );
 
 		if ( ! empty( $cards ) ) {
 			return $cards;
 		}
 
-		// The Ecwid plugin can't filter by stock, so only the direct request can confirm that nothing matches.
+		// The Ecwid plugin can't filter by stock, so ask again in case its results were all sold out.
 		$result = $this->client->search_products( $this->request_params( $query, true ) );
 
-		if ( is_wp_error( $result ) ) {
-			$this->last_error_message = $this->format_wp_error_message( $result );
-			return false;
+		if ( ! is_wp_error( $result ) ) {
+			return $this->normalize_result( $result, $query );
 		}
 
-		return $this->normalize_result( $result, $query );
+		if ( $this->has_every_product( $plugin_result ) ) {
+			return array();
+		}
+
+		$this->last_error_message = $this->format_wp_error_message( $result );
+
+		return false;
+	}
+
+	/**
+	 * Whether a result lists the whole category, so nothing was left out by the limit.
+	 *
+	 * @param object|false|null $result API result.
+	 * @return bool
+	 */
+	private function has_every_product( $result ) {
+		return is_object( $result )
+			&& isset( $result->items, $result->total )
+			&& is_array( $result->items )
+			&& absint( $result->total ) <= count( $result->items );
 	}
 
 	/**

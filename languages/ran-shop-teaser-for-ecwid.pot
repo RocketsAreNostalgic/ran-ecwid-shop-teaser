@@ -73,17 +73,17 @@ msgid "Ecwid product data could not be loaded."
 msgstr ""
 
 #: includes/Commerce/Ecwid/ProductRepository.php:163
-msgid "Ecwid returned no matching products for this category."
+msgid "This category has no products to show. Products need a photo, and must be in stock unless you show unavailable products."
 msgstr ""
 
 #. translators: 1: HTTP status code. 2: Error message.
-#: includes/Commerce/Ecwid/ProductRepository.php:248
+#: includes/Commerce/Ecwid/ProductRepository.php:266
 #, php-format
 msgid "Direct Ecwid REST request failed with HTTP %1$d: %2$s"
 msgstr ""
 
 #. translators: %s: Error message.
-#: includes/Commerce/Ecwid/ProductRepository.php:256
+#: includes/Commerce/Ecwid/ProductRepository.php:274
 #, php-format
 msgid "Direct Ecwid REST request failed: %s"
 msgstr ""
