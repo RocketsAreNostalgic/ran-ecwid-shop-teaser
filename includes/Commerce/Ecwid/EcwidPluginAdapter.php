@@ -46,52 +46,6 @@ final class EcwidPluginAdapter {
 	}
 
 	/**
-	 * Get the Ecwid plugin's current API status.
-	 *
-	 * @return string
-	 */
-	public function get_api_status() {
-		if ( class_exists( '\Ecwid_Api_V3' ) && is_callable( array( '\Ecwid_Api_V3', 'get_api_status' ) ) ) {
-			$status = \Ecwid_Api_V3::get_api_status();
-
-			if ( is_string( $status ) && '' !== $status ) {
-				return $status;
-			}
-		}
-
-		return 'unknown';
-	}
-
-	/**
-	 * Explain why the plugin-backed API is not currently usable.
-	 *
-	 * @return string
-	 */
-	public function get_api_status_message() {
-		$store_id = $this->get_store_id();
-		$token    = $this->get_token();
-		$status   = $this->get_api_status();
-
-		if ( 0 >= $store_id ) {
-			return __( 'Ecwid store ID is missing.', 'ran-shop-teaser-for-ecwid' );
-		}
-
-		if ( '' === $token ) {
-			return sprintf(
-				/* translators: %s: Ecwid plugin API status code. */
-				__( 'Ecwid API token is missing or invalid. Plugin status: %s.', 'ran-shop-teaser-for-ecwid' ),
-				$status
-			);
-		}
-
-		return sprintf(
-			/* translators: %s: Ecwid plugin API status code. */
-			__( 'Ecwid plugin did not return products. Plugin status: %s.', 'ran-shop-teaser-for-ecwid' ),
-			$status
-		);
-	}
-
-	/**
 	 * Search products through the installed Ecwid plugin wrapper.
 	 *
 	 * @param array<string,mixed> $params Search parameters.

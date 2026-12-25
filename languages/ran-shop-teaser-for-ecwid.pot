@@ -48,6 +48,7 @@ msgid "Activate and configure the official Ecwid plugin, or provide an Ecwid sto
 msgstr ""
 
 #: includes/Commerce/Ecwid/Client.php:87
+#: includes/Commerce/Ecwid/Client.php:99
 msgid "Ecwid returned an unexpected response."
 msgstr ""
 
@@ -55,51 +56,34 @@ msgstr ""
 msgid "Ecwid returned invalid JSON."
 msgstr ""
 
-#: includes/Commerce/Ecwid/EcwidPluginAdapter.php:76
-msgid "Ecwid store ID is missing."
-msgstr ""
-
-#. translators: %s: Ecwid plugin API status code.
-#: includes/Commerce/Ecwid/EcwidPluginAdapter.php:82
-#, php-format
-msgid "Ecwid API token is missing or invalid. Plugin status: %s."
-msgstr ""
-
-#. translators: %s: Ecwid plugin API status code.
-#: includes/Commerce/Ecwid/EcwidPluginAdapter.php:89
-#, php-format
-msgid "Ecwid plugin did not return products. Plugin status: %s."
-msgstr ""
-
 #: includes/Commerce/Ecwid/ProductRepository.php:65
 msgid "Choose an Ecwid category before publishing this product grid."
 msgstr ""
 
-#: includes/Commerce/Ecwid/ProductRepository.php:86
+#: includes/Commerce/Ecwid/ProductRepository.php:84
 msgid "Ecwid is temporarily unavailable."
 msgstr ""
 
-#: includes/Commerce/Ecwid/ProductRepository.php:107
-#: includes/Commerce/Ecwid/ProductRepository.php:154
-msgid "Ecwid product data could not be loaded."
-msgstr ""
-
-#: includes/Commerce/Ecwid/ProductRepository.php:128
+#: includes/Commerce/Ecwid/ProductRepository.php:105
 msgid "Choose an Ecwid category before refreshing this product grid."
 msgstr ""
 
-#: includes/Commerce/Ecwid/ProductRepository.php:231
-msgid "Ecwid returned no matching products for this category."
+#: includes/Commerce/Ecwid/ProductRepository.php:147
+msgid "Ecwid product data could not be loaded."
+msgstr ""
+
+#: includes/Commerce/Ecwid/ProductRepository.php:163
+msgid "This category has no products to show. Products need a photo, and must be in stock unless you show unavailable products."
 msgstr ""
 
 #. translators: 1: HTTP status code. 2: Error message.
-#: includes/Commerce/Ecwid/ProductRepository.php:251
+#: includes/Commerce/Ecwid/ProductRepository.php:267
 #, php-format
 msgid "Direct Ecwid REST request failed with HTTP %1$d: %2$s"
 msgstr ""
 
 #. translators: %s: Error message.
-#: includes/Commerce/Ecwid/ProductRepository.php:259
+#: includes/Commerce/Ecwid/ProductRepository.php:275
 #, php-format
 msgid "Direct Ecwid REST request failed: %s"
 msgstr ""
