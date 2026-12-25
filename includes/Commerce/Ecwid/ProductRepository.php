@@ -66,15 +66,13 @@ final class ProductRepository {
 			);
 		}
 
-		$fresh_key     = $this->fresh_cache_key( $query );
-		$last_good_key = $this->last_good_cache_key( $query );
-		$fresh         = get_transient( $fresh_key );
+		$fresh = get_transient( $this->fresh_cache_key( $query ) );
 
 		if ( is_array( $fresh ) ) {
 			return array(
 				'products' => $fresh,
 				'source'   => 'fresh-cache',
-				'message'  => '',
+				'message'  => $this->no_products_message( $fresh ),
 			);
 		}
 
@@ -88,28 +86,7 @@ final class ProductRepository {
 			return $this->fallback_response( $query, $message, $attributes );
 		}
 
-		$products = $this->fetch_product_cards( $query );
-
-		if ( is_array( $products ) && ! empty( $products ) ) {
-			$ttl = max( 60, absint( $attributes['cacheTtl'] ?? 300 ) );
-			set_transient( $fresh_key, $products, $ttl );
-			set_transient( $last_good_key, $products, WEEK_IN_SECONDS );
-
-			return array(
-				'products' => $products,
-				'source'   => 'ecwid',
-				'message'  => '',
-			);
-		}
-
-		$message = '' !== $this->last_error_message
-			? $this->last_error_message
-			: __( 'Ecwid product data could not be loaded.', 'ran-shop-teaser-for-ecwid' );
-
-		set_transient( $this->negative_cache_key( $query ), $message, 2 * MINUTE_IN_SECONDS );
-		$this->maybe_log_fallback_message( $query, $message );
-
-		return $this->fallback_response( $query, $message, $attributes );
+		return $this->load_product_cards( $query, $attributes );
 	}
 
 	/**
@@ -129,23 +106,39 @@ final class ProductRepository {
 			);
 		}
 
-		$fresh_key     = $this->fresh_cache_key( $query );
-		$last_good_key = $this->last_good_cache_key( $query );
-
-		delete_transient( $fresh_key );
+		delete_transient( $this->fresh_cache_key( $query ) );
 		delete_transient( $this->negative_cache_key( $query ) );
 
+		return $this->load_product_cards( $query, $attributes );
+	}
+
+	/**
+	 * Fetch product cards, cache the outcome, and fall back only when Ecwid fails.
+	 *
+	 * An empty category is a valid answer. It replaces the last good products, so
+	 * sold-out or removed products don't stay on the page.
+	 *
+	 * @param array<string,mixed> $query Normalized query.
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @return array{products:array<int,array<string,mixed>>,source:string,message:string}
+	 */
+	private function load_product_cards( $query, $attributes ) {
 		$products = $this->fetch_product_cards( $query );
 
-		if ( is_array( $products ) && ! empty( $products ) ) {
+		if ( is_array( $products ) ) {
 			$ttl = max( 60, absint( $attributes['cacheTtl'] ?? 300 ) );
-			set_transient( $fresh_key, $products, $ttl );
-			set_transient( $last_good_key, $products, WEEK_IN_SECONDS );
+			set_transient( $this->fresh_cache_key( $query ), $products, $ttl );
+
+			if ( empty( $products ) ) {
+				delete_transient( $this->last_good_cache_key( $query ) );
+			} else {
+				set_transient( $this->last_good_cache_key( $query ), $products, WEEK_IN_SECONDS );
+			}
 
 			return array(
 				'products' => $products,
 				'source'   => 'ecwid',
-				'message'  => '',
+				'message'  => $this->no_products_message( $products ),
 			);
 		}
 
@@ -157,6 +150,18 @@ final class ProductRepository {
 		$this->maybe_log_fallback_message( $query, $message );
 
 		return $this->fallback_response( $query, $message, $attributes );
+	}
+
+	/**
+	 * Explain an empty but successful result to editors.
+	 *
+	 * @param array<int,array<string,mixed>> $products Product cards.
+	 * @return string
+	 */
+	private function no_products_message( $products ) {
+		return empty( $products )
+			? __( 'Ecwid returned no matching products for this category.', 'ran-shop-teaser-for-ecwid' )
+			: '';
 	}
 
 	/**
@@ -203,21 +208,19 @@ final class ProductRepository {
 	 * Fetch cards through the plugin adapter first, then direct REST.
 	 *
 	 * @param array<string,mixed> $query Query.
-	 * @return array<int,array<string,mixed>>|false
+	 * @return array<int,array<string,mixed>>|false Cards, which are empty when nothing matches, or false when Ecwid gave no usable answer.
 	 */
 	private function fetch_product_cards( $query ) {
 		$this->last_error_message = '';
 
-		$params = $this->request_params( $query, false );
-		$result = $this->adapter->search_products( $params );
+		$result = $this->adapter->search_products( $this->request_params( $query, false ) );
 		$cards  = $this->normalize_result( $result, $query );
 
 		if ( ! empty( $cards ) ) {
 			return $cards;
 		}
 
-		$this->last_error_message = $this->adapter->get_api_status_message();
-
+		// The Ecwid plugin can't filter by stock, so only the direct request can confirm that nothing matches.
 		$result = $this->client->search_products( $this->request_params( $query, true ) );
 
 		if ( is_wp_error( $result ) ) {
@@ -225,13 +228,7 @@ final class ProductRepository {
 			return false;
 		}
 
-		$cards = $this->normalize_result( $result, $query );
-
-		if ( empty( $cards ) && '' === $this->last_error_message ) {
-			$this->last_error_message = __( 'Ecwid returned no matching products for this category.', 'ran-shop-teaser-for-ecwid' );
-		}
-
-		return ! empty( $cards ) ? $cards : false;
+		return $this->normalize_result( $result, $query );
 	}
 
 	/**

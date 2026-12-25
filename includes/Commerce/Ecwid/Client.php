@@ -95,6 +95,10 @@ final class Client {
 			return new \WP_Error( 'ran_ecwid_shop_teaser_bad_json', __( 'Ecwid returned invalid JSON.', 'ran-shop-teaser-for-ecwid' ) );
 		}
 
+		if ( ! isset( $data->items ) || ! is_array( $data->items ) ) {
+			return new \WP_Error( 'ran_ecwid_shop_teaser_bad_response', __( 'Ecwid returned an unexpected response.', 'ran-shop-teaser-for-ecwid' ) );
+		}
+
 		return $data;
 	}
 }
