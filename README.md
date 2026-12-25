@@ -45,9 +45,11 @@ different plugins, so the old one won't update to this one. On each site:
 Insert **RAN Shop Teaser for Ecwid** from the core `Widgets` category. Choose a
 category and the number of products in the block inspector. The list includes
 categories that are hidden in your shop. If it can't be loaded, or the shop has
-1,000 categories or more, enter the category ID instead. Published visitors
-receive cards from Ecwid when available, then the last-good cache or valid
-filter-provided fallback cards.
+1,000 categories or more, enter the category ID instead.
+
+Published visitors receive cards from Ecwid when available. If Ecwid fails, they
+receive the last-good cache or valid filter-provided fallback cards. If Ecwid
+answers but the category has nothing available, visitors see no products.
 
 The editor uses these routes:
 
