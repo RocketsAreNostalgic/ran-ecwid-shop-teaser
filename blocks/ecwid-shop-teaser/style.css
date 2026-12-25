@@ -32,6 +32,7 @@
 
 .ran-ecwid-shop-teaser .ran-ecwid-shop-teaser-card {
 	inline-size: auto;
+	margin-inline: 0;
 	max-inline-size: 100%;
 	min-inline-size: 0;
 	text-align: var(--ran-ecwid-shop-teaser--text-align, center);
