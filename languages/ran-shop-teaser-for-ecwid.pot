@@ -77,13 +77,13 @@ msgid "This category has no products to show. Products need a photo, and must be
 msgstr ""
 
 #. translators: 1: HTTP status code. 2: Error message.
-#: includes/Commerce/Ecwid/ProductRepository.php:266
+#: includes/Commerce/Ecwid/ProductRepository.php:267
 #, php-format
 msgid "Direct Ecwid REST request failed with HTTP %1$d: %2$s"
 msgstr ""
 
 #. translators: %s: Error message.
-#: includes/Commerce/Ecwid/ProductRepository.php:274
+#: includes/Commerce/Ecwid/ProductRepository.php:275
 #, php-format
 msgid "Direct Ecwid REST request failed: %s"
 msgstr ""

@@ -227,7 +227,8 @@ final class ProductRepository {
 			return $this->normalize_result( $result, $query );
 		}
 
-		if ( $this->has_every_product( $plugin_result ) ) {
+		// Without credentials for direct requests, the Ecwid plugin is the only source.
+		if ( 'ran_ecwid_shop_teaser_missing_credentials' === $result->get_error_code() && $this->has_every_product( $plugin_result ) ) {
 			return array();
 		}
 

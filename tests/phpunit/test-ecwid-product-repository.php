@@ -244,6 +244,24 @@ class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Keep the last good products when a direct request fails, whatever the Ecwid plugin says.
+	 *
+	 * The plugin's answer can be out of date, and leaves out some unavailable products.
+	 *
+	 * @return void
+	 */
+	public function test_plugin_answer_does_not_hide_a_failed_direct_request() {
+		$repository     = new ProductRepository();
+		$this->response = $this->product_response();
+		$repository->refresh_product_cards( self::ATTRIBUTES );
+
+		$this->response                               = $this->response( '', 503 );
+		RAN_Ecwid_Shop_Teaser_Fake_Ecwid_Api::$result = json_decode( '{"items":[],"total":0}' );
+
+		$this->assertSame( 'last-good-cache', $repository->refresh_product_cards( self::ATTRIBUTES )['source'] );
+	}
+
+	/**
 	 * Explain an empty category to editors and show visitors nothing.
 	 *
 	 * @return void
