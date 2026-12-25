@@ -182,17 +182,21 @@
 	inline-size: 100%;
 }
 
+/* Equal columns, so a short last row keeps the width of the rows above it. */
 .ran-ecwid-shop-teaser-editor .ran-ecwid-shop-teaser {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(
+		auto-fit,
+		minmax(
+			min(100%, var(--ran-ecwid-shop-teaser--card-inline-size, 18rem)),
+			1fr
+		)
+	);
 	gap: var(--ran-ecwid-shop-teaser--gap, var(--wp--style--block-gap, 1.5rem));
 	align-items: start;
-	justify-content: var(--ran-ecwid-shop-teaser--justify-content, center);
 }
 
 .ran-ecwid-shop-teaser-editor .ran-ecwid-shop-teaser-card {
-	flex: 1 1 var(--ran-ecwid-shop-teaser--card-inline-size, 18rem);
-	max-inline-size: 100%;
 	min-inline-size: 0;
 	text-align: var(--ran-ecwid-shop-teaser--text-align, center);
 }

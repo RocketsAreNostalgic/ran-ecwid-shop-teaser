@@ -162,7 +162,6 @@ final class EcwidProductGrid {
 			'--ran-ecwid-shop-teaser--card-inline-size: ' . $card_width,
 			'--ran-ecwid-shop-teaser--image-margin-inline: ' . $image_margin_inline,
 			'--ran-ecwid-shop-teaser--text-align: ' . $attributes['textAlign'],
-			'--ran-ecwid-shop-teaser--justify-content: ' . self::justify_content_value( $attributes['textAlign'] ),
 			'--ran-ecwid-shop-teaser--title-font-size: ' . self::font_size_value( $attributes['titleCustomSize'], self::font_size_preset_value( $attributes['titleSize'], 'medium', self::title_font_size_fallback( $attributes['titleSize'] ) ) ),
 			'--ran-ecwid-shop-teaser--title-font-style: ' . ( '' !== $attributes['titleFontStyle'] ? $attributes['titleFontStyle'] : 'normal' ),
 			'--ran-ecwid-shop-teaser--title-font-weight: ' . ( '' !== $attributes['titleFontWeight'] ? $attributes['titleFontWeight'] : '800' ),
@@ -217,24 +216,6 @@ final class EcwidProductGrid {
 		}
 
 		return self::spacing_value( $value );
-	}
-
-	/**
-	 * Resolve product-list row alignment from the text alignment control.
-	 *
-	 * @param string $text_align Text alignment.
-	 * @return string
-	 */
-	private static function justify_content_value( $text_align ) {
-		if ( 'left' === $text_align ) {
-			return 'flex-start';
-		}
-
-		if ( 'right' === $text_align ) {
-			return 'flex-end';
-		}
-
-		return 'center';
 	}
 
 	/**
