@@ -1,6 +1,6 @@
 <?php
 /**
- * REST endpoints for Ecwid product-grid tooling.
+ * REST routes used by the block in the editor.
  *
  * @package RAN_Ecwid_Shop_Teaser
  */
@@ -12,17 +12,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers editor-only REST helpers for Ecwid product grids.
+ * Gives the block editor its product preview, refresh button and category list.
  */
 final class RestController {
+	/**
+	 * Namespace of the editor's routes.
+	 *
+	 * @var string
+	 */
 	const REST_NAMESPACE = 'ran-ecwid-shop-teaser/v1';
 
 	/**
-	 * Register REST routes.
+	 * Register the editor's preview, refresh and category routes.
 	 *
 	 * @return void
 	 */
-	public static function register() {
+	public static function register(): void {
 		register_rest_route(
 			self::REST_NAMESPACE,
 			'/ecwid-shop-teaser/preview',
@@ -59,18 +64,18 @@ final class RestController {
 	/**
 	 * List the store's categories for the block's category setting.
 	 *
-	 * @return \WP_REST_Response|\WP_Error
+	 * @return \WP_REST_Response|\WP_Error Categories, or the reason they can't be listed.
 	 */
-	public static function list_categories() {
+	public static function list_categories(): \WP_REST_Response|\WP_Error {
 		return rest_ensure_response( ( new CategoryRepository() )->get_categories() );
 	}
 
 	/**
-	 * Get shared route argument schema.
+	 * Describe the settings that the preview and refresh routes accept.
 	 *
 	 * @return array<string,array<string,mixed>>
 	 */
-	private static function route_args() {
+	private static function route_args(): array {
 		return array(
 			'categoryId'            => array(
 				'type'              => 'integer',
@@ -99,21 +104,21 @@ final class RestController {
 	}
 
 	/**
-	 * Check whether the current user can use the block's editor routes.
+	 * Allow the routes only for people who can edit posts, because they use the shop's API access.
 	 *
 	 * @return bool
 	 */
-	public static function can_refresh() {
+	public static function can_refresh(): bool {
 		return current_user_can( 'edit_posts' );
 	}
 
 	/**
-	 * Read product cards for editor preview without clearing volatile cache.
+	 * Get products for the editor preview, using the saved copy when there is one.
 	 *
-	 * @param \WP_REST_Request $request REST request.
+	 * @param \WP_REST_Request $request Request with the block's settings.
 	 * @return \WP_REST_Response
 	 */
-	public static function preview_product_grid( $request ) {
+	public static function preview_product_grid( $request ): \WP_REST_Response {
 		$repository = new ProductRepository();
 		$result     = $repository->get_product_cards( self::attributes_from_request( $request ) );
 
@@ -121,12 +126,12 @@ final class RestController {
 	}
 
 	/**
-	 * Refresh product cards for one grid configuration.
+	 * Discard this plugin's saved copy for one set of block settings, and load the products again.
 	 *
-	 * @param \WP_REST_Request $request REST request.
+	 * @param \WP_REST_Request $request Request with the block's settings.
 	 * @return \WP_REST_Response
 	 */
-	public static function refresh_product_grid( $request ) {
+	public static function refresh_product_grid( $request ): \WP_REST_Response {
 		$repository = new ProductRepository();
 		$result     = $repository->refresh_product_cards( self::attributes_from_request( $request ) );
 
@@ -134,12 +139,12 @@ final class RestController {
 	}
 
 	/**
-	 * Build normalized block attributes from a REST request.
+	 * Pick out the block settings that decide which products to load.
 	 *
-	 * @param \WP_REST_Request $request REST request.
-	 * @return array<string,mixed>
+	 * @param \WP_REST_Request $request Request with the block's settings.
+	 * @return array<string,mixed> Block attributes.
 	 */
-	private static function attributes_from_request( $request ) {
+	private static function attributes_from_request( $request ): array {
 		return array(
 			'categoryId'            => $request->get_param( 'categoryId' ),
 			'limit'                 => $request->get_param( 'limit' ),
@@ -150,12 +155,12 @@ final class RestController {
 	}
 
 	/**
-	 * Build a REST response from a product repository result.
+	 * Turn loaded products into the response that the editor preview expects.
 	 *
-	 * @param array{products:array<int,array<string,mixed>>,source:string,message:string} $result Repository result.
+	 * @param array{products:array<int,array<string,mixed>>,source:string,message:string} $result Products, where they came from, and a message for editors.
 	 * @return \WP_REST_Response
 	 */
-	private static function response_from_result( $result ) {
+	private static function response_from_result( array $result ): \WP_REST_Response {
 		return rest_ensure_response(
 			array(
 				'count'    => count( $result['products'] ),
@@ -167,12 +172,12 @@ final class RestController {
 	}
 
 	/**
-	 * Serialize a product card for editor preview.
+	 * Reduce a product card to the fields the preview shows, and clean each one.
 	 *
-	 * @param array<string,mixed> $product Product card.
-	 * @return array<string,mixed>
+	 * @param array<string,mixed> $product Product card. It may come from a cache, so nothing about it is assumed.
+	 * @return array{id:int,name:string,price:string,image_url:string,image_alt:string,url:string}
 	 */
-	private static function serialize_product( $product ) {
+	private static function serialize_product( $product ): array {
 		return array(
 			'id'        => absint( $product['id'] ?? 0 ),
 			'name'      => sanitize_text_field( (string) ( $product['name'] ?? '' ) ),

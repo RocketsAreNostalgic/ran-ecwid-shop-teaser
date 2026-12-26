@@ -9,6 +9,9 @@ use RAN\EcwidShopTeaser\Commerce\Ecwid\ProductRepository;
 
 require_once dirname( __DIR__ ) . '/stubs/class-ran-ecwid-shop-teaser-fake-ecwid-api.php';
 
+/**
+ * Checks caching, fallbacks and empty categories against stand-in Ecwid answers.
+ */
 class RAN_Ecwid_Shop_Teaser_Product_Repository_Test extends WP_UnitTestCase {
 	const ATTRIBUTES = array(
 		'categoryId' => 7,

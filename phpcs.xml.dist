@@ -17,6 +17,7 @@
 
 	<!-- Shared RAN WordPress/WPCS/PHPCompatibility ancestry. -->
 	<rule ref="RANWordPressPlugin" />
+	<rule ref="WordPress-Docs" />
 
 	<!-- Repository identity remains local. -->
 	<rule ref="WordPress.WP.I18n">

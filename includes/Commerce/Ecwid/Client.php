@@ -1,6 +1,6 @@
 <?php
 /**
- * Direct Ecwid REST client.
+ * Direct requests to the Ecwid REST API.
  *
  * @package RAN_Ecwid_Shop_Teaser
  */
@@ -12,53 +12,55 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Minimal direct REST client for Ecwid catalog reads.
+ * Reads products and categories straight from Ecwid, without the Ecwid plugin's cache.
  */
 final class Client {
 	/**
-	 * Credentials.
+	 * Source of the store ID and API token, read again for each request.
 	 *
 	 * @var Credentials
 	 */
-	private $credentials;
+	private Credentials $credentials;
 
 	/**
-	 * Constructor.
+	 * Set up the client, reading credentials the usual way unless they're given.
 	 *
-	 * @param Credentials|null $credentials Credentials.
+	 * @param Credentials|null $credentials Source of the store ID and API token.
 	 */
 	public function __construct( $credentials = null ) {
 		$this->credentials = $credentials instanceof Credentials ? $credentials : new Credentials();
 	}
 
 	/**
-	 * Search products.
+	 * Ask Ecwid for products, such as those in one category.
 	 *
-	 * @param array<string,mixed> $params Search parameters.
-	 * @return object|\WP_Error
+	 * @param array<string,mixed> $params Query parameters. Null and empty strings are left out of the request.
+	 * @return object|\WP_Error Decoded response with an `items` array, or the reason there isn't one.
 	 */
-	public function search_products( $params ) {
+	public function search_products( $params ): object {
 		return $this->get( 'products', $params );
 	}
 
 	/**
-	 * Get one page of categories.
+	 * Ask Ecwid for one page of the store's categories.
 	 *
-	 * @param array<string,mixed> $params Request parameters.
-	 * @return object|\WP_Error
+	 * @param array<string,mixed> $params Query parameters. Null and empty strings are left out of the request.
+	 * @return object|\WP_Error Decoded response with an `items` array, or the reason there isn't one.
 	 */
-	public function get_categories( $params ) {
+	public function get_categories( $params ): object {
 		return $this->get( 'categories', $params );
 	}
 
 	/**
-	 * Read a list from the Ecwid catalog.
+	 * Send an authenticated request and accept only a response that contains a list.
 	 *
-	 * @param string              $resource_name Catalog resource, either products or categories.
-	 * @param array<string,mixed> $params Request parameters.
-	 * @return object|\WP_Error
+	 * The token goes in a header, so it never appears in the URL.
+	 *
+	 * @param string              $resource_name Either `products` or `categories`.
+	 * @param array<string,mixed> $params        Query parameters. Null and empty strings are left out of the request.
+	 * @return object|\WP_Error Decoded response with an `items` array, or the reason there isn't one.
 	 */
-	private function get( $resource_name, $params ) {
+	private function get( string $resource_name, $params ): object {
 		$store_id = $this->credentials->get_store_id();
 		$token    = $this->credentials->get_token();
 

@@ -7,6 +7,9 @@
 
 use RAN\EcwidShopTeaser\Commerce\Ecwid\Client;
 
+/**
+ * Checks what the API client says when it has no credentials.
+ */
 class RAN_Ecwid_Shop_Teaser_Ecwid_Client_Test extends WP_UnitTestCase {
 	/**
 	 * Force missing credentials without relying on an installed Ecwid plugin.
