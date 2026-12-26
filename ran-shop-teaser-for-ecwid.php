@@ -4,7 +4,7 @@
  * Plugin URI: https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid
  * Description: A dynamic Ecwid product-grid block with editor previews, caching, and theme-independent baseline styling.
  * x-release-please-start-version
- * Version: 1.3.2
+ * Version: 1.4.0
  * x-release-please-end
  * Author: Rockets Are Nostalgic
  * Author URI: https://github.com/RocketsAreNostalgic/
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // x-release-please-start-version.
-define( 'RAN_ECWID_SHOP_TEASER_VERSION', '1.3.2' );
+define( 'RAN_ECWID_SHOP_TEASER_VERSION', '1.4.0' );
 // x-release-please-end.
 define( 'RAN_ECWID_SHOP_TEASER_PLUGIN_FILE', __FILE__ );
 define( 'RAN_ECWID_SHOP_TEASER_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
