@@ -13,13 +13,13 @@ const RAN_ECWID_RELEASE_SLUG  = 'ran-shop-teaser-for-ecwid';
 const RAN_ECWID_RELEASE_MTIME = 315532800;
 
 /**
- * Read the WordPress plugin header version.
+ * Read the version from the plugin header.
  *
- * @param string $root Plugin root.
+ * @param string $root Plugin folder.
  * @return string
- * @throws RuntimeException When the plugin header cannot be read.
+ * @throws RuntimeException When the header can't be read.
  */
-function ran_ecwid_release_plugin_version( $root ) {
+function ran_ecwid_release_plugin_version( string $root ): string {
 	$plugin_file = file_get_contents( $root . '/' . RAN_ECWID_RELEASE_SLUG . '.php' );
 
 	if ( false === $plugin_file || ! preg_match( '/^ \* Version:\s*([^\r\n]+)$/m', $plugin_file, $matches ) ) {
@@ -30,16 +30,16 @@ function ran_ecwid_release_plugin_version( $root ) {
 }
 
 /**
- * Return every explicitly shippable runtime file, in deterministic order.
+ * List every file that goes in the ZIP, always in the same order.
  *
- * Source, tests, tooling, packaging metadata, and WordPress.org listing assets
- * remain excluded even when a new file is added to the repository.
+ * Only the paths named here are included, so a new source, test or tool file
+ * stays out of the release.
  *
- * @param string $root Plugin root.
- * @return array<int,string>
- * @throws RuntimeException When a required runtime directory is unavailable.
+ * @param string $root Plugin folder.
+ * @return list<string> Paths relative to the plugin folder.
+ * @throws RuntimeException When a required file or folder is missing.
  */
-function ran_ecwid_release_files( $root ) {
+function ran_ecwid_release_files( string $root ): array {
 	$paths = array(
 		'LICENSE',
 		'ran-shop-teaser-for-ecwid.php',
@@ -79,14 +79,14 @@ function ran_ecwid_release_files( $root ) {
 }
 
 /**
- * Validate the version sources maintained by Release Please.
+ * Check that every file holding the version agrees, before anything is built.
  *
- * @param string $root Plugin root.
+ * @param string $root Plugin folder.
  * @param string $version Expected version.
  * @return void
- * @throws RuntimeException When version sources differ.
+ * @throws RuntimeException When the versions differ.
  */
-function ran_ecwid_release_validate_versions( $root, $version ) {
+function ran_ecwid_release_validate_versions( string $root, string $version ): void {
 	$plugin_file = file_get_contents( $root . '/ran-shop-teaser-for-ecwid.php' );
 	$package     = file_get_contents( $root . '/package.json' );
 	$pot         = file_get_contents( $root . '/languages/ran-shop-teaser-for-ecwid.pot' );
@@ -107,12 +107,12 @@ function ran_ecwid_release_validate_versions( $root, $version ) {
 }
 
 /**
- * Read a requested archive output path.
+ * Read where to write the ZIP from the command line.
  *
  * @param array<int,string> $arguments Command arguments.
- * @return string|null
+ * @return string|null Path, or null when none was given.
  */
-function ran_ecwid_release_output_path( $arguments ) {
+function ran_ecwid_release_output_path( array $arguments ): ?string {
 	foreach ( $arguments as $index => $argument ) {
 		if ( 0 === strpos( $argument, '--output=' ) ) {
 			return substr( $argument, strlen( '--output=' ) );
@@ -127,15 +127,15 @@ function ran_ecwid_release_output_path( $arguments ) {
 }
 
 /**
- * Create one archive from the approved runtime files.
+ * Write the ZIP with fixed dates, so the same files always give the same bytes.
  *
- * @param string            $root Plugin root.
- * @param string            $archive_path Archive path.
- * @param array<int,string> $files Runtime relative paths.
+ * @param string            $root Plugin folder.
+ * @param string            $archive_path Where to write the ZIP.
+ * @param array<int,string> $files Paths relative to the plugin folder.
  * @return void
- * @throws RuntimeException When the archive cannot be written.
+ * @throws RuntimeException When the ZIP can't be written.
  */
-function ran_ecwid_release_create_archive( $root, $archive_path, $files ) {
+function ran_ecwid_release_create_archive( string $root, string $archive_path, array $files ): void {
 	$archive = new ZipArchive();
 
 	if ( true !== $archive->open( $archive_path, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
@@ -160,15 +160,15 @@ function ran_ecwid_release_create_archive( $root, $archive_path, $files ) {
 }
 
 /**
- * Validate the generated archive's exact runtime file list and release metadata.
+ * Check that a finished ZIP has exactly the expected files and the right version.
  *
- * @param string            $archive_path Archive path.
- * @param array<int,string> $files Runtime relative paths.
+ * @param string            $archive_path Path to the ZIP.
+ * @param array<int,string> $files Paths relative to the plugin folder.
  * @param string            $version Expected version.
  * @return void
- * @throws RuntimeException When the archive cannot be read or is invalid.
+ * @throws RuntimeException When the ZIP can't be read or doesn't match.
  */
-function ran_ecwid_release_validate_archive( $archive_path, $files, $version ) {
+function ran_ecwid_release_validate_archive( string $archive_path, array $files, string $version ): void {
 	$archive = new ZipArchive();
 
 	if ( true !== $archive->open( $archive_path ) ) {
@@ -217,12 +217,13 @@ function ran_ecwid_release_validate_archive( $archive_path, $files, $version ) {
 }
 
 /**
- * Run the release archive builder.
+ * Build the ZIP, or with `--check` build it twice, compare the two and discard them.
  *
  * @param array<int,string> $arguments Command arguments, including the script path.
- * @return int Process exit status.
+ * @return int Exit status for the process.
+ * @throws RuntimeException Caught before this function returns, and reported as exit status 1.
  */
-function ran_ecwid_release_main( $arguments ) {
+function ran_ecwid_release_main( array $arguments ): int {
 	$root        = dirname( __DIR__ );
 	$arguments   = array_slice( $arguments, 1 );
 	$check_only  = in_array( '--check', $arguments, true );
@@ -250,7 +251,7 @@ function ran_ecwid_release_main( $arguments ) {
 			$output_path = $root . '/dist/' . RAN_ECWID_RELEASE_SLUG . '-' . $version . '.zip';
 		}
 
-		if ( false === $output_path || '' === $output_path ) {
+		if ( false === $output_path ) {
 			throw new RuntimeException( 'Unable to create a release archive path.' );
 		}
 

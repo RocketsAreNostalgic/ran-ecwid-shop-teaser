@@ -1,6 +1,6 @@
 <?php
 /**
- * Normalized Ecwid product repository.
+ * Products for the block, and what to show when Ecwid can't be reached.
  *
  * @package RAN_Ecwid_Shop_Teaser
  */
@@ -12,37 +12,44 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Fetches, caches, normalizes, and falls back product-card data.
+ * Loads products from Ecwid, saves them for a while, and falls back to older ones if Ecwid fails.
+ *
+ * @phpstan-type ProductCard array{id:int,name:string,price:string,image_url:string,image_alt:string,url:string,enabled:bool,in_stock:bool}
  */
 final class ProductRepository {
-	const RESPONSE_FIELDS = 'items(id,name,enabled,inStock,defaultDisplayedPriceFormatted,imageUrl,thumbnailUrl,media,url),total,count,offset,limit';
-
 	/**
-	 * Ecwid plugin adapter.
-	 *
-	 * @var EcwidPluginAdapter
-	 */
-	private $adapter;
-
-	/**
-	 * Direct REST client.
-	 *
-	 * @var Client
-	 */
-	private $client;
-
-	/**
-	 * Last fetch failure reason.
+	 * Fields to ask for in direct requests, which keeps the response small.
 	 *
 	 * @var string
 	 */
-	private $last_error_message = '';
+	const RESPONSE_FIELDS = 'items(id,name,enabled,inStock,defaultDisplayedPriceFormatted,imageUrl,thumbnailUrl,media,url),total,count,offset,limit';
 
 	/**
-	 * Constructor.
+	 * Access to the installed Ecwid plugin, which is asked first.
 	 *
-	 * @param EcwidPluginAdapter|null $adapter Ecwid plugin adapter.
-	 * @param Client|null             $client Direct REST client.
+	 * @var EcwidPluginAdapter
+	 */
+	private EcwidPluginAdapter $adapter;
+
+	/**
+	 * Ecwid API client, for when the Ecwid plugin has no products to give.
+	 *
+	 * @var Client
+	 */
+	private Client $client;
+
+	/**
+	 * Why the last fetch failed, or an empty string.
+	 *
+	 * @var string
+	 */
+	private string $last_error_message = '';
+
+	/**
+	 * Set up the repository, using the installed Ecwid plugin and a new API client unless they're given.
+	 *
+	 * @param EcwidPluginAdapter|null $adapter Access to the Ecwid plugin.
+	 * @param Client|null             $client Ecwid API client.
 	 */
 	public function __construct( $adapter = null, $client = null ) {
 		$this->adapter = $adapter instanceof EcwidPluginAdapter ? $adapter : new EcwidPluginAdapter();
@@ -50,12 +57,15 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Get product cards for block attributes.
+	 * Get the products for a block, from the saved copy when it's still fresh.
+	 *
+	 * After a failure, Ecwid isn't asked again for two minutes, so an outage
+	 * doesn't slow down every page view.
 	 *
 	 * @param array<string,mixed> $attributes Block attributes.
-	 * @return array{products:array<int,array<string,mixed>>,source:string,message:string}
+	 * @return array{products:array<int,ProductCard>,source:string,message:string} Products, where they came from, and a message for editors.
 	 */
-	public function get_product_cards( $attributes ) {
+	public function get_product_cards( $attributes ): array {
 		$query = $this->query_from_attributes( $attributes );
 
 		if ( 0 >= $query['category'] ) {
@@ -90,12 +100,14 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Clear volatile cache for this query and fetch fresh product cards.
+	 * Discard the fresh copy and any recent failure, and load the products again.
+	 *
+	 * The last good products are kept, in case Ecwid can't be reached.
 	 *
 	 * @param array<string,mixed> $attributes Block attributes.
-	 * @return array{products:array<int,array<string,mixed>>,source:string,message:string}
+	 * @return array{products:array<int,ProductCard>,source:string,message:string} Products, where they came from, and a message for editors.
 	 */
-	public function refresh_product_cards( $attributes ) {
+	public function refresh_product_cards( $attributes ): array {
 		$query = $this->query_from_attributes( $attributes );
 
 		if ( 0 >= $query['category'] ) {
@@ -113,16 +125,16 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Fetch product cards, cache the outcome, and fall back only when Ecwid fails.
+	 * Load products, save the outcome, and fall back only when Ecwid fails.
 	 *
 	 * An empty category is a valid answer. It replaces the last good products, so
 	 * sold-out or removed products don't stay on the page.
 	 *
-	 * @param array<string,mixed> $query Normalized query.
-	 * @param array<string,mixed> $attributes Block attributes.
-	 * @return array{products:array<int,array<string,mixed>>,source:string,message:string}
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @param array<string,mixed>                                              $attributes Block attributes.
+	 * @return array{products:array<int,ProductCard>,source:string,message:string} Products, where they came from, and a message for editors.
 	 */
-	private function load_product_cards( $query, $attributes ) {
+	private function load_product_cards( array $query, $attributes ): array {
 		$products = $this->fetch_product_cards( $query );
 
 		if ( is_array( $products ) ) {
@@ -153,24 +165,24 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Explain an empty but successful result to editors.
+	 * Explain to editors why a successful answer has nothing to show.
 	 *
-	 * @param array<int,array<string,mixed>> $products Product cards.
-	 * @return string
+	 * @param array<int,ProductCard> $products Product cards.
+	 * @return string Message, or an empty string when there are products.
 	 */
-	private function no_products_message( $products ) {
+	private function no_products_message( array $products ) {
 		return empty( $products )
 			? __( 'This category has no products to show. Products need a photo, and must be in stock unless you show unavailable products.', 'ran-shop-teaser-for-ecwid' )
 			: '';
 	}
 
 	/**
-	 * Build a normalized query.
+	 * Turn block attributes into a query that's safe to use in requests and cache keys.
 	 *
 	 * @param array<string,mixed> $attributes Block attributes.
-	 * @return array<string,mixed>
+	 * @return array{store_id:int,category:int,limit:int,show_unavailable:bool}
 	 */
-	private function query_from_attributes( $attributes ) {
+	private function query_from_attributes( $attributes ): array {
 		$show_unavailable = ! empty( $attributes['showUnavailable'] );
 		$credentials      = new Credentials( $this->adapter );
 
@@ -205,12 +217,12 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Fetch cards through the plugin adapter first, then direct REST.
+	 * Fetch cards through the Ecwid plugin first, then directly from Ecwid.
 	 *
-	 * @param array<string,mixed> $query Query.
-	 * @return array<int,array<string,mixed>>|false Cards, which are empty when nothing matches, or false when Ecwid gave no usable answer.
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @return list<ProductCard>|false Cards, which are empty when nothing matches, or false when Ecwid gave no usable answer.
 	 */
-	private function fetch_product_cards( $query ) {
+	private function fetch_product_cards( array $query ): array|false {
 		$this->last_error_message = '';
 
 		$plugin_result = $this->adapter->search_products( $this->request_params( $query, false ) );
@@ -238,12 +250,12 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Whether a result lists the whole category, so nothing was left out by the limit.
+	 * Tell whether a result lists the whole category, so nothing was left out by the limit.
 	 *
-	 * @param object|false|null $result API result.
+	 * @param mixed $result Search result, which should be an object.
 	 * @return bool
 	 */
-	private function has_every_product( $result ) {
+	private function has_every_product( $result ): bool {
 		return is_object( $result )
 			&& isset( $result->items, $result->total )
 			&& is_array( $result->items )
@@ -251,12 +263,12 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Format a safe error message for editor-only debug output.
+	 * Describe a failed request to editors, with the HTTP status when there is one.
 	 *
-	 * @param \WP_Error $error Error object.
+	 * @param \WP_Error $error Reason the request failed.
 	 * @return string
 	 */
-	private function format_wp_error_message( $error ) {
+	private function format_wp_error_message( \WP_Error $error ): string {
 		$data        = $error->get_error_data();
 		$status_code = is_array( $data ) && isset( $data['status'] ) ? absint( $data['status'] ) : 0;
 		$message     = $error->get_error_message();
@@ -278,13 +290,13 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Log fallback details in local/debug environments without surfacing PHP warnings.
+	 * Write a failure to the debug log when WordPress has one, and never to the page.
 	 *
-	 * @param array<string,mixed> $query Query.
-	 * @param string              $message Failure message.
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @param string                                                           $message Failure message.
 	 * @return void
 	 */
-	private function maybe_log_fallback_message( $query, $message ) {
+	private function maybe_log_fallback_message( array $query, $message ): void {
 		if ( ! defined( 'WP_DEBUG_LOG' ) || ! WP_DEBUG_LOG || '' === $message ) {
 			return;
 		}
@@ -301,13 +313,13 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Build Ecwid API search params.
+	 * Build the search parameters for one of the two ways to reach Ecwid.
 	 *
-	 * @param array<string,mixed> $query Query.
-	 * @param bool                $include_response_fields Include responseFields.
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @param bool                                                             $include_response_fields Whether to name the fields to return, which only direct requests support.
 	 * @return array<string,mixed>
 	 */
-	private function request_params( $query, $include_response_fields ) {
+	private function request_params( array $query, bool $include_response_fields ): array {
 		$params = array(
 			'category' => $query['category'],
 			'limit'    => $query['limit'],
@@ -326,13 +338,13 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Normalize an Ecwid API response.
+	 * Turn an Ecwid answer into cards, leaving out products that can't be shown.
 	 *
-	 * @param object|false|null   $result API result.
-	 * @param array<string,mixed> $query Query.
-	 * @return array<int,array<string,mixed>>
+	 * @param mixed                                                            $result Search result, which should be an object with an `items` array.
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @return list<ProductCard>
 	 */
-	private function normalize_result( $result, $query ) {
+	private function normalize_result( $result, array $query ): array {
 		if ( ! is_object( $result ) || empty( $result->items ) || ! is_array( $result->items ) ) {
 			return array();
 		}
@@ -351,13 +363,16 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Normalize one product.
+	 * Turn one Ecwid product into a card.
 	 *
-	 * @param object              $product Product object.
-	 * @param array<string,mixed> $query Query.
-	 * @return array<string,mixed>
+	 * A product needs an ID, a name, a photo and an address. Sold-out and disabled
+	 * products are left out unless the block shows unavailable ones.
+	 *
+	 * @param mixed                                                            $product Product from Ecwid, which should be an object.
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @return ProductCard|array{} Card, or an empty array to leave the product out.
 	 */
-	private function normalize_product( $product, $query ) {
+	private function normalize_product( $product, array $query ): array {
 		$id      = absint( $product->id ?? 0 );
 		$name    = isset( $product->name ) ? trim( (string) $product->name ) : '';
 		$enabled = ! isset( $product->enabled ) || (bool) $product->enabled;
@@ -421,12 +436,12 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Get product image URL.
+	 * Find the address of a product's photo, trying the main one before the gallery.
 	 *
-	 * @param object $product Product object.
-	 * @return string
+	 * @param object $product Product from Ecwid.
+	 * @return string Address, or an empty string when the product has no photo.
 	 */
-	private function get_product_image_url( $product ) {
+	private function get_product_image_url( $product ): string {
 		foreach ( array( 'imageUrl', 'thumbnailUrl', 'originalImageUrl' ) as $field ) {
 			if ( ! empty( $product->{$field} ) && is_string( $product->{$field} ) ) {
 				return $product->{$field};
@@ -447,13 +462,13 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Get product image alt text.
+	 * Find a description of a product's photo for people who can't see it.
 	 *
-	 * @param object $product Product object.
-	 * @param string $fallback Fallback name.
+	 * @param object $product Product from Ecwid.
+	 * @param string $fallback Text to use when Ecwid has no description.
 	 * @return string
 	 */
-	private function get_product_image_alt( $product, $fallback ) {
+	private function get_product_image_alt( $product, string $fallback ): string {
 		if ( ! empty( $product->media->images ) && is_array( $product->media->images ) ) {
 			foreach ( $product->media->images as $image ) {
 				if ( ! empty( $image->alt ) && is_string( $image->alt ) ) {
@@ -466,14 +481,14 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Return last-good or static fallback products.
+	 * Choose what to show when Ecwid fails: the last good products, then any from the fallback filter.
 	 *
-	 * @param array<string,mixed> $query Query.
-	 * @param string              $message Message.
-	 * @param array<string,mixed> $attributes Block attributes.
-	 * @return array{products:array<int,array<string,mixed>>,source:string,message:string}
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @param string                                                           $message Reason for the failure, for editors.
+	 * @param array<string,mixed>                                              $attributes Block attributes.
+	 * @return array{products:array<int,ProductCard>,source:string,message:string} Products, where they came from, and a message for editors.
 	 */
-	private function fallback_response( $query, $message, $attributes ) {
+	private function fallback_response( array $query, $message, $attributes ): array {
 		$last_good = get_transient( $this->last_good_cache_key( $query ) );
 
 		if ( is_array( $last_good ) && ! empty( $last_good ) ) {
@@ -510,13 +525,13 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Return filter-provided fallback products.
+	 * Get replacement products from other code on the site. The plugin has none of its own.
 	 *
-	 * @param array<string,mixed> $query Query.
-	 * @param array<string,mixed> $attributes Block attributes.
-	 * @return array<int,array<string,mixed>>
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
+	 * @param array<string,mixed>                                              $attributes Block attributes.
+	 * @return list<ProductCard>
 	 */
-	private function static_fallback_products( $query, $attributes ) {
+	private function static_fallback_products( array $query, $attributes ): array {
 		/**
 		 * Filters fallback products used when live Ecwid data and last-good
 		 * cache are unavailable.
@@ -535,12 +550,12 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Normalize product-card arrays supplied by filters.
+	 * Clean a list of cards supplied by a filter, leaving out any that can't be shown.
 	 *
-	 * @param mixed $products Product-card data.
-	 * @return array<int,array<string,mixed>>
+	 * @param mixed $products List of cards, which should be an array.
+	 * @return list<ProductCard>
 	 */
-	private function normalize_product_cards( $products ) {
+	private function normalize_product_cards( $products ): array {
 		if ( ! is_array( $products ) ) {
 			return array();
 		}
@@ -559,12 +574,12 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Normalize a product-card array supplied by Ecwid or a filter.
+	 * Clean one card after filters have run, because a filter can return anything.
 	 *
-	 * @param mixed $product Product-card data.
-	 * @return array<string,mixed>
+	 * @param mixed $product Card, which should be an array.
+	 * @return ProductCard|array{} Card, or an empty array when the name, photo or address is missing.
 	 */
-	private function normalize_product_card( $product ) {
+	private function normalize_product_card( $product ): array {
 		if ( ! is_array( $product ) ) {
 			return array();
 		}
@@ -596,32 +611,32 @@ final class ProductRepository {
 	}
 
 	/**
-	 * Fresh cache key.
+	 * Name the saved copy that's used until it's due to be checked again.
 	 *
-	 * @param array<string,mixed> $query Query.
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
 	 * @return string
 	 */
-	private function fresh_cache_key( $query ) {
+	private function fresh_cache_key( array $query ): string {
 		return 'ran_ecwid_shop_teaser_' . md5( wp_json_encode( $query ) );
 	}
 
 	/**
-	 * Last-good cache key.
+	 * Name the copy that's kept for a week, in case Ecwid can't be reached.
 	 *
-	 * @param array<string,mixed> $query Query.
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
 	 * @return string
 	 */
-	private function last_good_cache_key( $query ) {
+	private function last_good_cache_key( array $query ): string {
 		return 'ran_ecwid_shop_teaser_last_' . md5( wp_json_encode( array( $query['store_id'], $query['category'], $query['limit'], $query['show_unavailable'] ) ) );
 	}
 
 	/**
-	 * Negative cache key.
+	 * Name the record of a recent failure, which stops repeated requests.
 	 *
-	 * @param array<string,mixed> $query Query.
+	 * @param array{store_id:int,category:int,limit:int,show_unavailable:bool} $query Normalized query.
 	 * @return string
 	 */
-	private function negative_cache_key( $query ) {
+	private function negative_cache_key( array $query ): string {
 		return 'ran_ecwid_shop_teaser_fail_' . md5( wp_json_encode( $query ) );
 	}
 }

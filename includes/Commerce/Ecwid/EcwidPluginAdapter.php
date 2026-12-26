@@ -12,15 +12,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Reads Ecwid data through the active Ecwid plugin when available.
+ * Uses the Ecwid plugin's functions only when they exist, so this plugin works without it.
  */
 final class EcwidPluginAdapter {
 	/**
-	 * Get the configured Ecwid store ID.
+	 * Get the store ID saved by the Ecwid plugin.
 	 *
-	 * @return int
+	 * @return int Store ID, or 0 when none is saved.
 	 */
-	public function get_store_id() {
+	public function get_store_id(): int {
 		if ( function_exists( 'get_ecwid_store_id' ) ) {
 			return absint( get_ecwid_store_id() );
 		}
@@ -29,11 +29,11 @@ final class EcwidPluginAdapter {
 	}
 
 	/**
-	 * Get the configured Ecwid API token without exposing it.
+	 * Get the API token held by the Ecwid plugin. Never print or log it.
 	 *
-	 * @return string
+	 * @return string Token, or an empty string when the plugin is missing or not connected.
 	 */
-	public function get_token() {
+	public function get_token(): string {
 		if ( class_exists( '\Ecwid_Api_V3' ) && is_callable( array( '\Ecwid_Api_V3', 'get_token' ) ) ) {
 			$token = \Ecwid_Api_V3::get_token();
 
@@ -46,10 +46,10 @@ final class EcwidPluginAdapter {
 	}
 
 	/**
-	 * Search products through the installed Ecwid plugin wrapper.
+	 * Search products through the Ecwid plugin, which keeps its own cache of the answers.
 	 *
 	 * @param array<string,mixed> $params Search parameters.
-	 * @return object|false
+	 * @return mixed What the Ecwid plugin returned: normally an object, or false when the search failed. False too when the plugin isn't active.
 	 */
 	public function search_products( $params ) {
 		if ( ! class_exists( '\Ecwid_Api_V3' ) ) {
@@ -66,7 +66,7 @@ final class EcwidPluginAdapter {
 	}
 
 	/**
-	 * Build a local storefront product URL.
+	 * Build the address of a product on this site, for products that Ecwid sent without one.
 	 *
 	 * @param int $product_id Product ID.
 	 * @return string

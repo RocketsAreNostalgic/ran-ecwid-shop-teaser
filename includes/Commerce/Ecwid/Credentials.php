@@ -12,31 +12,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Resolves Ecwid credentials through the guarded Ecwid plugin adapter.
+ * Reads the store ID and API token from the Ecwid plugin, and lets filters replace them.
  */
 final class Credentials {
 	/**
-	 * Ecwid plugin adapter.
+	 * Access to the installed Ecwid plugin, which supplies the defaults.
 	 *
 	 * @var EcwidPluginAdapter
 	 */
-	private $adapter;
+	private EcwidPluginAdapter $adapter;
 
 	/**
-	 * Constructor.
+	 * Set up the credentials, using the installed Ecwid plugin unless an adapter is given.
 	 *
-	 * @param EcwidPluginAdapter|null $adapter Ecwid adapter.
+	 * @param EcwidPluginAdapter|null $adapter Access to the Ecwid plugin.
 	 */
 	public function __construct( $adapter = null ) {
 		$this->adapter = $adapter instanceof EcwidPluginAdapter ? $adapter : new EcwidPluginAdapter();
 	}
 
 	/**
-	 * Get store ID.
+	 * Get the store to read products from, after other code has had a chance to change it.
 	 *
-	 * @return int
+	 * @return int Store ID, or 0 when none is configured.
 	 */
-	public function get_store_id() {
+	public function get_store_id(): int {
 		$store_id = $this->adapter->get_store_id();
 
 		/**
@@ -52,11 +52,11 @@ final class Credentials {
 	}
 
 	/**
-	 * Get token.
+	 * Get the API token for direct requests. Never print or log it.
 	 *
-	 * @return string
+	 * @return string Token, or an empty string when none is available.
 	 */
-	public function get_token() {
+	public function get_token(): string {
 		$token = $this->adapter->get_token();
 
 		/**
@@ -74,11 +74,11 @@ final class Credentials {
 	}
 
 	/**
-	 * Whether credentials are sufficient for REST calls.
+	 * Tell whether there's both a store ID and a token, so a direct request can be made.
 	 *
 	 * @return bool
 	 */
-	public function is_available() {
+	public function is_available(): bool {
 		return 0 < $this->get_store_id() && '' !== $this->get_token();
 	}
 }

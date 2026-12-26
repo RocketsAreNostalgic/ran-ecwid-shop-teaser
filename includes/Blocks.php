@@ -12,15 +12,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers compiled block metadata.
+ * Registers the block from its built files.
  */
 final class Blocks {
 	/**
-	 * Register all block metadata directories.
+	 * Register the block, or warn administrators when its built files are missing.
 	 *
 	 * @return void
 	 */
-	public static function register() {
+	public static function register(): void {
 		if ( ! function_exists( 'register_block_type' ) ) {
 			return;
 		}
@@ -36,15 +36,14 @@ final class Blocks {
 	}
 
 	/**
-	 * Return the compiled block directory when all metadata-referenced runtime
-	 * assets are present.
+	 * Find the built block, and check that every file its metadata needs is there.
 	 *
-	 * Source files intentionally are not a runtime fallback: block metadata refers
-	 * to bundled scripts and generated styles that only exist after a build.
+	 * The source folder can't stand in for it, because the metadata refers to
+	 * bundled scripts and styles that only exist after a build.
 	 *
-	 * @return string
+	 * @return string Path to the built block, or an empty string when a file is missing.
 	 */
-	private static function block_directory() {
+	private static function block_directory(): string {
 		$block_directory = RAN_ECWID_SHOP_TEASER_PLUGIN_DIR . 'build/blocks/ecwid-shop-teaser';
 		$required_files  = array(
 			'block.json',
@@ -65,12 +64,11 @@ final class Blocks {
 	}
 
 	/**
-	 * Show an actionable, administrator-only notice when a deployment omits the
-	 * committed build directory.
+	 * Queue a notice for people who can fix a missing build by reinstalling the plugin.
 	 *
 	 * @return void
 	 */
-	private static function register_missing_build_notice() {
+	private static function register_missing_build_notice(): void {
 		if ( ! is_admin() || ! current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
@@ -79,11 +77,11 @@ final class Blocks {
 	}
 
 	/**
-	 * Render the missing build recovery notice.
+	 * Print the notice that says the built files are missing and how to recover.
 	 *
 	 * @return void
 	 */
-	public static function render_missing_build_notice() {
+	public static function render_missing_build_notice(): void {
 		?>
 		<div class="notice notice-error">
 			<p><?php esc_html_e( 'RAN Shop Teaser for Ecwid could not register because its compiled build assets are missing. Reinstall the complete plugin package, including build/blocks/.', 'ran-shop-teaser-for-ecwid' ); ?></p>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Product-grid renderer.
+ * HTML for the block.
  *
  * @package RAN_Ecwid_Shop_Teaser
  */
@@ -14,16 +14,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Renders stable product-card markup for the Ecwid product grid.
+ * Turns the block's settings and its products into HTML.
  */
 final class EcwidProductGrid {
 	/**
-	 * Render the block.
+	 * Build the block's HTML for a page.
 	 *
-	 * @param array<string,mixed> $attributes Block attributes.
-	 * @return string
+	 * Visitors get nothing when there are no products. People who can edit posts
+	 * get a message that says why.
+	 *
+	 * @param array<string,mixed> $attributes Block attributes, as saved in the post.
+	 * @return string Escaped HTML.
 	 */
-	public static function render( $attributes ) {
+	public static function render( $attributes ): string {
 		$attributes = self::normalize_attributes( $attributes );
 		$repository = new ProductRepository();
 		$result     = $repository->get_product_cards( $attributes );
@@ -92,12 +95,12 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Normalize attributes.
+	 * Replace missing or unsafe attributes with defaults, because anyone who can edit the post can change them.
 	 *
-	 * @param array<string,mixed> $attributes Raw attributes.
-	 * @return array<string,mixed>
+	 * @param array<string,mixed> $attributes Block attributes, as saved in the post.
+	 * @return array<string,mixed> Every attribute the renderer uses.
 	 */
-	private static function normalize_attributes( $attributes ) {
+	private static function normalize_attributes( $attributes ): array {
 		return array(
 			'sourceMode'            => 'category',
 			'categoryId'            => absint( $attributes['categoryId'] ?? 0 ),
@@ -134,12 +137,14 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Build presentation variables for the block wrapper.
+	 * Build the block's inline style from its design settings.
+	 *
+	 * The editor preview has its own version, `getPresentationStyle()`, so change both together.
 	 *
 	 * @param array<string,mixed> $attributes Normalized attributes.
-	 * @return string
+	 * @return string CSS declarations.
 	 */
-	private static function get_presentation_style( $attributes ) {
+	private static function get_presentation_style( array $attributes ): string {
 		$image_shape_values  = array(
 			'square' => '0',
 			'soft'   => '0.5rem',
@@ -203,12 +208,12 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Resolve the core Dimensions block-gap attribute for the grid gap variable.
+	 * Turn WordPress's block spacing setting into a gap between cards.
 	 *
-	 * @param mixed $value Raw spacing.blockGap value.
-	 * @return string
+	 * @param mixed $value Saved `spacing.blockGap` value: one length, or an array with `top` and `left`.
+	 * @return string CSS value, or an empty string when there's nothing usable.
 	 */
-	private static function block_gap_value( $value ) {
+	private static function block_gap_value( $value ): string {
 		if ( is_array( $value ) ) {
 			$row_gap    = self::spacing_value( $value['top'] ?? '' );
 			$column_gap = self::spacing_value( $value['left'] ?? '' );
@@ -220,12 +225,12 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Resolve a core spacing value into CSS we can safely place in a custom property.
+	 * Accept a spacing preset, a CSS length, or a simple `clamp()` or `calc()`, and drop anything else.
 	 *
-	 * @param mixed $value Raw spacing value.
-	 * @return string
+	 * @param mixed $value Saved spacing value.
+	 * @return string CSS value, or an empty string when it isn't allowed.
 	 */
-	private static function spacing_value( $value ) {
+	private static function spacing_value( $value ): string {
 		if ( ! is_string( $value ) ) {
 			return '';
 		}
@@ -253,13 +258,13 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Resolve box spacing side values into CSS declarations.
+	 * Turn saved padding or margin into one CSS declaration for each side that's set.
 	 *
-	 * @param mixed  $value Raw spacing box value.
-	 * @param string $property CSS property prefix.
-	 * @return array<int,string>
+	 * @param mixed  $value Saved spacing, which should be an array with a value for each side.
+	 * @param string $property Either `padding` or `margin`.
+	 * @return list<string>
 	 */
-	private static function box_spacing_styles( $value, $property ) {
+	private static function box_spacing_styles( $value, string $property ): array {
 		if ( ! is_array( $value ) ) {
 			return array();
 		}
@@ -279,13 +284,13 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Resolve custom pixel size or fallback preset.
+	 * Choose between a custom font size and a preset.
 	 *
-	 * @param float  $custom_size Custom size in pixels.
-	 * @param string $fallback Fallback CSS value.
+	 * @param int|float $custom_size Custom size in pixels, or 0 for none.
+	 * @param string    $fallback CSS value to use when there's no custom size.
 	 * @return string
 	 */
-	private static function font_size_value( $custom_size, $fallback ) {
+	private static function font_size_value( int|float $custom_size, string $fallback ): string {
 		if ( $custom_size <= 0 ) {
 			return $fallback;
 		}
@@ -294,14 +299,14 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Resolve a font-size preset slug to the CSS variable emitted by theme.json.
+	 * Refer to one of the theme's font sizes, with a size to use if the theme doesn't have it.
 	 *
 	 * @param string $slug Font size slug.
-	 * @param string $fallback_slug Fallback slug.
-	 * @param string $fallback_size Fallback CSS size.
+	 * @param string $fallback_slug Slug to use when the first one is empty.
+	 * @param string $fallback_size CSS size to use when the theme has no such preset.
 	 * @return string
 	 */
-	private static function font_size_preset_value( $slug, $fallback_slug, $fallback_size ) {
+	private static function font_size_preset_value( $slug, string $fallback_slug, string $fallback_size ): string {
 		$slug = self::font_size_slug( $slug, $fallback_slug );
 
 		return sprintf(
@@ -312,12 +317,12 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Get generic fallback sizes for title presets.
+	 * Get a product name size for themes without the chosen preset.
 	 *
 	 * @param string $slug Font size slug.
-	 * @return string
+	 * @return string CSS size.
 	 */
-	private static function title_font_size_fallback( $slug ) {
+	private static function title_font_size_fallback( $slug ): string {
 		$sizes = array(
 			'small'   => '0.875rem',
 			'medium'  => '1.25rem',
@@ -329,12 +334,12 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Get generic fallback sizes for price presets.
+	 * Get a price size for themes without the chosen preset.
 	 *
 	 * @param string $slug Font size slug.
-	 * @return string
+	 * @return string CSS size.
 	 */
-	private static function price_font_size_fallback( $slug ) {
+	private static function price_font_size_fallback( $slug ): string {
 		$sizes = array(
 			'small'   => '0.875rem',
 			'medium'  => '1rem',
@@ -346,39 +351,39 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Normalize a theme font-size preset slug.
+	 * Clean a saved font size slug.
 	 *
-	 * @param mixed  $value Raw value.
-	 * @param string $fallback Fallback slug.
+	 * @param mixed  $value Saved slug.
+	 * @param string $fallback Slug to use when the saved one isn't usable.
 	 * @return string
 	 */
-	private static function font_size_slug( $value, $fallback ) {
+	private static function font_size_slug( $value, string $fallback ) {
 		$value = is_string( $value ) ? sanitize_title( $value ) : '';
 
 		return '' !== $value ? $value : $fallback;
 	}
 
 	/**
-	 * Check whether an optional legacy float differs from its default.
+	 * Tell whether an older numeric setting was changed, so only a real choice is output.
 	 *
-	 * @param mixed $value Raw value.
+	 * @param mixed $value Setting to check.
 	 * @param float $default_value Default value.
 	 * @return bool
 	 */
-	private static function is_non_default_float( $value, $default_value ) {
+	private static function is_non_default_float( $value, float $default_value ): bool {
 		return is_numeric( $value ) && abs( (float) $value - $default_value ) > 0.0001;
 	}
 
 	/**
-	 * Normalize a float.
+	 * Keep a saved number within limits.
 	 *
-	 * @param mixed $value Raw value.
-	 * @param float $fallback Fallback value.
-	 * @param float $min Minimum value.
-	 * @param float $max Maximum value.
-	 * @return float
+	 * @param mixed     $value Saved number.
+	 * @param int|float $fallback Value to use when it isn't a number.
+	 * @param int|float $min Lowest value allowed.
+	 * @param int|float $max Highest value allowed.
+	 * @return int|float
 	 */
-	private static function normalize_float( $value, $fallback, $min, $max ) {
+	private static function normalize_float( $value, int|float $fallback, int|float $min, int|float $max ): int|float {
 		if ( ! is_numeric( $value ) ) {
 			return $fallback;
 		}
@@ -387,14 +392,14 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Normalize an optional float.
+	 * Keep a saved number within limits, or leave it unset.
 	 *
-	 * @param mixed $value Raw value.
-	 * @param float $min Minimum value.
-	 * @param float $max Maximum value.
-	 * @return string
+	 * @param mixed     $value Saved number.
+	 * @param int|float $min Lowest value allowed.
+	 * @param int|float $max Highest value allowed.
+	 * @return string Number, or an empty string when there isn't one.
 	 */
-	private static function normalize_optional_float( $value, $min, $max ) {
+	private static function normalize_optional_float( $value, int|float $min, int|float $max ): string {
 		if ( '' === $value || ! is_numeric( $value ) ) {
 			return '';
 		}
@@ -403,12 +408,12 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Normalize editor line-height values to numeric CSS values.
+	 * Turn a saved line height, which may be a number or a preset, into a plain number for CSS.
 	 *
-	 * @param mixed $value Raw value.
-	 * @return string
+	 * @param mixed $value Saved line height.
+	 * @return string Number from 0.8 to 3, or an empty string when it isn't usable.
 	 */
-	private static function normalize_optional_line_height( $value ) {
+	private static function normalize_optional_line_height( $value ): string {
 		if ( is_array( $value ) ) {
 			$value = $value['value'] ?? $value['slug'] ?? '';
 		}
@@ -436,12 +441,12 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Normalize line-height preset token syntax to a slug.
+	 * Reduce a reference to a line height preset to its slug.
 	 *
-	 * @param string $value Raw value.
-	 * @return string
+	 * @param string $value Saved line height.
+	 * @return string Slug, or the value in lowercase when it isn't a preset.
 	 */
-	private static function line_height_token( $value ) {
+	private static function line_height_token( string $value ) {
 		$value = strtolower( trim( $value ) );
 
 		if ( preg_match( '/^var:preset\|line-height\|([a-z0-9-]+)$/i', $value, $matches ) ) {
@@ -456,12 +461,12 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Normalize a hex color.
+	 * Accept a hex color or one of the theme's colors, and drop anything else.
 	 *
-	 * @param mixed $value Raw color value.
-	 * @return string
+	 * @param mixed $value Saved color.
+	 * @return string CSS color, or an empty string when it isn't allowed.
 	 */
-	private static function normalize_css_color( $value ) {
+	private static function normalize_css_color( $value ): string {
 		$value = is_string( $value ) ? $value : '';
 		$color = sanitize_hex_color( $value );
 
@@ -481,36 +486,38 @@ final class EcwidProductGrid {
 	}
 
 	/**
-	 * Normalize a string to an allowed value.
+	 * Accept a saved setting only if it's one of the allowed values.
 	 *
-	 * @param mixed         $value Raw value.
+	 * @param mixed             $value Saved setting.
 	 * @param array<int,string> $allowed Allowed values.
-	 * @param string        $fallback Fallback value.
+	 * @param string            $fallback Value to use otherwise.
 	 * @return string
 	 */
-	private static function allowlisted_value( $value, $allowed, $fallback ) {
+	private static function allowlisted_value( $value, array $allowed, string $fallback ): string {
 		$value = is_string( $value ) ? $value : '';
 
 		return in_array( $value, $allowed, true ) ? $value : $fallback;
 	}
 
 	/**
-	 * Whether fallback/debug details should be visible on the rendered page.
+	 * Tell whether to show a message below the products.
 	 *
-	 * @param string $message Debug message.
+	 * Only people who can edit posts see it, and only while `WP_DEBUG` is on.
+	 *
+	 * @param string $message Message for editors.
 	 * @return bool
 	 */
-	private static function should_render_debug_notice( $message ) {
+	private static function should_render_debug_notice( $message ): bool {
 		return '' !== $message && current_user_can( 'edit_posts' ) && defined( 'WP_DEBUG' ) && WP_DEBUG;
 	}
 
 	/**
-	 * Render empty/editor state.
+	 * Explain an empty block to people who can edit posts, and show visitors nothing.
 	 *
-	 * @param string $message Message.
-	 * @return string
+	 * @param string $message Message for editors, or an empty string for a general one.
+	 * @return string Escaped HTML, or an empty string for visitors.
 	 */
-	private static function render_empty_state( $message ) {
+	private static function render_empty_state( $message ): string {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return '';
 		}

@@ -5,6 +5,9 @@
  * @package RAN_Ecwid_Shop_Teaser
  */
 
+/**
+ * Checks the block's registration and the HTML it produces.
+ */
 class RAN_Ecwid_Shop_Teaser_Product_Grid_Test extends WP_UnitTestCase {
 	/**
 	 * Provide a stable fallback card without requiring external Ecwid access.

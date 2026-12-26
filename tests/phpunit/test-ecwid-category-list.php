@@ -5,6 +5,9 @@
  * @package RAN_Ecwid_Shop_Teaser
  */
 
+/**
+ * Checks the category list against a stand-in store, without contacting Ecwid.
+ */
 class RAN_Ecwid_Shop_Teaser_Category_List_Test extends WP_UnitTestCase {
 	const ROUTE = '/ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/categories';
 

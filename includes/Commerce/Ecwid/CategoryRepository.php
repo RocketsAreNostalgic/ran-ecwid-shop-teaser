@@ -15,21 +15,38 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Lists a store's categories, including hidden ones, with their full path as the label.
  */
 final class CategoryRepository {
-	const PAGE_SIZE       = 100;
-	const MAX_PAGES       = 10;
+	/**
+	 * Categories to ask for in one request.
+	 *
+	 * @var int
+	 */
+	const PAGE_SIZE = 100;
+
+	/**
+	 * Requests to make before giving up on a very large shop.
+	 *
+	 * @var int
+	 */
+	const MAX_PAGES = 10;
+
+	/**
+	 * Fields to ask for, which keeps the response small.
+	 *
+	 * @var string
+	 */
 	const RESPONSE_FIELDS = 'items(id,parentId,name,enabled),total,count,offset,limit';
 
 	/**
-	 * Direct REST client.
+	 * Ecwid API client.
 	 *
 	 * @var Client
 	 */
-	private $client;
+	private Client $client;
 
 	/**
-	 * Constructor.
+	 * Set up the list, using a new API client unless one is given.
 	 *
-	 * @param Client|null $client Direct REST client.
+	 * @param Client|null $client Ecwid API client.
 	 */
 	public function __construct( $client = null ) {
 		$this->client = $client instanceof Client ? $client : new Client();
@@ -39,12 +56,12 @@ final class CategoryRepository {
 	 * Get categories sorted by path, such as "Clothing → T-shirts".
 	 *
 	 * Hidden categories are included because shops use them to pick products for
-	 * a page without listing the category in the shop itself. A shop with more
-	 * categories than the limit gets an error rather than an incomplete list.
+	 * a page without listing the category in the shop itself. A shop with as many
+	 * categories as the limit gets an error rather than a list that may be incomplete.
 	 *
-	 * @return array<int,array{id:int,label:string}>|\WP_Error
+	 * @return list<array{id:int,label:string}>|\WP_Error Categories, or the reason they can't be listed.
 	 */
-	public function get_categories() {
+	public function get_categories(): array|\WP_Error {
 		$categories = array();
 
 		for ( $page = 0; ; $page++ ) {
@@ -110,13 +127,15 @@ final class CategoryRepository {
 	}
 
 	/**
-	 * Build a category's label from its parents, its name and whether it is hidden.
+	 * Build a category's label from its parents, its name and whether it's hidden.
 	 *
-	 * @param int                                                            $id Category ID.
+	 * Stops if a category turns out to be its own ancestor.
+	 *
+	 * @param int                                                   $id         Category ID.
 	 * @param array<int,array{name:string,parent:int,enabled:bool}> $categories Categories by ID.
 	 * @return string
 	 */
-	private function label( $id, $categories ) {
+	private function label( int $id, array $categories ): string {
 		$names   = array();
 		$current = $id;
 
