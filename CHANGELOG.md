@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.0](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/compare/v1.3.2...v1.4.0) (2026-12-26)
+
+
+### Features
+
+* **editor:** choose an Ecwid category by name ([#68](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/68)) ([1bc6c4e](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/1bc6c4e01c96bd6ce8f43d54af9a52fb68efcab1))
+* **naming:** rename to RAN Shop Teaser for Ecwid ([#65](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/65)) ([49e4f47](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/49e4f4797c7463975e937b3675d49dbeeddbb3cf))
+
+
+### Bug Fixes
+
+* **block:** keep the last row of products the same width ([#69](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/69)) ([e9b3916](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/e9b3916839ab1ac5df560c077799fd2c5db3f363))
+* **products:** stop showing sold-out categories ([#67](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues/67)) ([e74065d](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/commit/e74065d271b73e7d7d7f3fffffe16670686d2d44))
+
 ## [1.3.2](https://github.com/RocketsAreNostalgic/ran-ecwid-shop-teaser/compare/v1.3.1...v1.3.2) (2026-10-16)
 
 
