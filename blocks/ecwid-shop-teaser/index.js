@@ -1,3 +1,12 @@
+/**
+ * Editor side of the Shop Teaser block: its settings, and a live preview of the shop's products.
+ *
+ * It registers the block and saves no HTML, because PHP renders the page. Products and
+ * categories come from this plugin's own REST routes, so the Ecwid token never reaches
+ * the browser. The settings use some WordPress components that are still marked as
+ * experimental, so check them against each new WordPress version.
+ */
+
 import apiFetch from '@wordpress/api-fetch';
 import {
 	ColorPalette,
@@ -258,6 +267,12 @@ const DEFAULT_PRESENTATION_ATTRIBUTES = {
 	priceColor: '',
 };
 
+/**
+ * Make one placeholder for each card in the loading preview.
+ *
+ * @param {number|string} limit Maximum products chosen for the block.
+ * @return {Array<undefined>} From 1 to 24 empty items, or 3 when the limit is not a number.
+ */
 function getPreviewItems(limit) {
 	const parsed = parseInt(limit, 10);
 	const count = Number.isNaN(parsed) ? 3 : Math.min(Math.max(parsed, 1), 24);
@@ -265,6 +280,14 @@ function getPreviewItems(limit) {
 	return Array.from({ length: count });
 }
 
+/**
+ * Keep a saved setting only if the control still offers it.
+ *
+ * @param {*}                      value    Saved setting.
+ * @param {Array<{value: string}>} options  Choices to check against.
+ * @param {string}                 fallback Value to use otherwise.
+ * @return {string} Allowed value.
+ */
 function getOptionValue(value, options, fallback) {
 	return options.some(function (option) {
 		return option.value === value;
@@ -273,6 +296,15 @@ function getOptionValue(value, options, fallback) {
 		: fallback;
 }
 
+/**
+ * Fill our small set of size names with the theme's own sizes, where it has them.
+ *
+ * Other sizes from the theme are left out, so the choices stay the same in every theme.
+ *
+ * @param {Array<Object>|undefined}                           fontSizes       Font sizes from the theme.
+ * @param {Array<{name: string, slug: string, size: string}>} fallbackPresets Sizes to offer when the theme has no match.
+ * @return {Array<{name: string, slug: string, size: string|number}>} One size for each fallback.
+ */
 function getEditorFontSizePresets(fontSizes, fallbackPresets) {
 	const presets = [];
 	const themePresetBySlug = {};
@@ -309,6 +341,12 @@ function getEditorFontSizePresets(fontSizes, fallbackPresets) {
 	return presets;
 }
 
+/**
+ * Turn font sizes into the choices that getOptionValue() checks against.
+ *
+ * @param {Array<{name: string, slug: string}>} presets Font sizes.
+ * @return {Array<{label: string, value: string}>} Choices, with the slug as the value.
+ */
 function getFontSizeOptions(presets) {
 	return presets.map(function (preset) {
 		return {
@@ -318,6 +356,12 @@ function getFontSizeOptions(presets) {
 	});
 }
 
+/**
+ * Index font sizes by slug.
+ *
+ * @param {Array<{slug: string, size: string|number}>} presets Font sizes.
+ * @return {Object<string, string|number>} CSS sizes by slug.
+ */
 function getFontSizeValues(presets) {
 	return presets.reduce(function (values, preset) {
 		values[preset.slug] = preset.size;
@@ -325,14 +369,34 @@ function getFontSizeValues(presets) {
 	}, {});
 }
 
+/**
+ * Refer to a theme setting, so the block follows the theme if it changes.
+ *
+ * @param {string} type Kind of setting, such as color.
+ * @param {string} slug Slug of the setting.
+ * @return {string} CSS variable.
+ */
 function getPresetCssVariable(type, slug) {
 	return 'var(--wp--preset--' + type + '--' + slug + ')';
 }
 
+/**
+ * Refer to one of the theme's font sizes, with a size to use if the theme doesn't have it.
+ *
+ * @param {string} slug         Font size slug.
+ * @param {string} fallbackSize CSS size to use otherwise.
+ * @return {string} CSS value.
+ */
 function getFontSizePresetCssValue(slug, fallbackSize) {
 	return 'var(--wp--preset--font-size--' + slug + ', ' + fallbackSize + ')';
 }
 
+/**
+ * Find which theme color a saved color refers to.
+ *
+ * @param {*} value Saved color.
+ * @return {string} Slug, or an empty string when it is not a theme color.
+ */
 function getColorPresetSlug(value) {
 	if (typeof value !== 'string') {
 		return '';
@@ -345,6 +409,13 @@ function getColorPresetSlug(value) {
 	return match ? match[1] : '';
 }
 
+/**
+ * Turn a saved color into one the color picker can show, because it can't show a CSS variable.
+ *
+ * @param {string}                                         value   Saved color.
+ * @param {Array<{slug: string, color: string}>|undefined} palette Theme colors.
+ * @return {string} Color to show, or an empty string when none is set.
+ */
 function getColorControlValue(value, palette) {
 	const slug = getColorPresetSlug(value);
 
@@ -361,6 +432,15 @@ function getColorControlValue(value, palette) {
 	return value || '';
 }
 
+/**
+ * Turn a picked color into the value to save.
+ *
+ * A theme color is saved as a reference, so the block follows the theme if it changes.
+ *
+ * @param {string|undefined}                               value   Picked color.
+ * @param {Array<{slug: string, color: string}>|undefined} palette Theme colors.
+ * @return {string} Value to save, or an empty string when the color was cleared.
+ */
 function getSerializableColorValue(value, palette) {
 	if (!value) {
 		return '';
@@ -384,6 +464,15 @@ function getSerializableColorValue(value, palette) {
 	return value;
 }
 
+/**
+ * Keep a number within limits.
+ *
+ * @param {*}      value    Saved number.
+ * @param {number} fallback Value to use when it is not a number.
+ * @param {number} min      Lowest value allowed.
+ * @param {number} max      Highest value allowed.
+ * @return {number} Number within the limits, or the fallback.
+ */
 function getClampedNumber(value, fallback, min, max) {
 	const parsed = parseFloat(value);
 
@@ -394,6 +483,13 @@ function getClampedNumber(value, fallback, min, max) {
 	return Math.min(Math.max(parsed, min), max);
 }
 
+/**
+ * Turn a saved line height into one the preview can use.
+ *
+ * @param {string|number|undefined} value    Saved line height, which may be a preset.
+ * @param {number}                  fallback Value to use when none is usable.
+ * @return {string|number} CSS line height.
+ */
 function getLineHeightValue(value, fallback) {
 	if (!value) {
 		return fallback;
@@ -409,6 +505,12 @@ function getLineHeightValue(value, fallback) {
 	return getClampedNumber(normalized, fallback, 0.8, 3);
 }
 
+/**
+ * Turn a line height from the control into the plain number that is saved.
+ *
+ * @param {string|number|Object|undefined} value New line height, which may be a preset.
+ * @return {string} Number from 0.8 to 3, or an empty string when none is usable.
+ */
 function getLineHeightAttributeValue(value) {
 	if (value && typeof value === 'object') {
 		return getLineHeightAttributeValue(value.value || value.slug || '');
@@ -434,6 +536,12 @@ function getLineHeightAttributeValue(value) {
 	return String(Math.min(Math.max(parsed, 0.8), 3));
 }
 
+/**
+ * Reduce a reference to a line height preset to its slug.
+ *
+ * @param {string|number|Object} value Line height.
+ * @return {string} Slug, or the value in lowercase when it is not a preset.
+ */
 function getLineHeightToken(value) {
 	const normalized = String(value).trim().toLowerCase();
 	const presetMatch =
@@ -443,6 +551,13 @@ function getLineHeightToken(value) {
 	return presetMatch ? presetMatch[1] : normalized;
 }
 
+/**
+ * Turn a custom font size into CSS.
+ *
+ * @param {string|number|undefined} value Custom size in pixels, or 0 for none.
+ * @param {number}                  max   Largest size allowed. The smallest is 8.
+ * @return {string} CSS size, or an empty string when there is no custom size.
+ */
 function getCustomPixelSize(value, max) {
 	const parsed = parseFloat(value);
 
@@ -453,6 +568,12 @@ function getCustomPixelSize(value, max) {
 	return Math.min(Math.max(parsed, 8), max) + 'px';
 }
 
+/**
+ * Turn a saved spacing preset into the CSS variable it stands for.
+ *
+ * @param {*} value Saved spacing.
+ * @return {string} CSS variable, or the value itself when it is not a preset. Empty when it is not text.
+ */
 function getSpacingPresetValue(value) {
 	if (typeof value !== 'string') {
 		return '';
@@ -468,6 +589,12 @@ function getSpacingPresetValue(value) {
 	return trimmed;
 }
 
+/**
+ * Read WordPress's own block spacing setting, which is missing until someone changes it.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string|Object|undefined} One length, or an object with top and left.
+ */
 function getBlockGapAttributeValue(attributes) {
 	const blockGap =
 		attributes.style &&
@@ -477,6 +604,12 @@ function getBlockGapAttributeValue(attributes) {
 	return blockGap;
 }
 
+/**
+ * Turn the block spacing setting into a CSS gap.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} CSS gap, or an empty string when none is set.
+ */
 function getBlockGapValue(attributes) {
 	const blockGap = getBlockGapAttributeValue(attributes);
 
@@ -490,6 +623,12 @@ function getBlockGapValue(attributes) {
 	return getSpacingPresetValue(blockGap);
 }
 
+/**
+ * Get the smallest width a card may have before the row wraps.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} CSS length.
+ */
 function getCardWidthValue(attributes) {
 	if (
 		typeof attributes.imageWidthValue === 'string' &&
@@ -501,6 +640,12 @@ function getCardWidthValue(attributes) {
 	return DEFAULT_PRESENTATION_ATTRIBUTES.imageWidthValue;
 }
 
+/**
+ * Get the space between cards, from the block spacing setting or the older gridGap attribute.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} CSS gap.
+ */
 function getCardGapValue(attributes) {
 	const blockGap = getBlockGapValue(attributes);
 
@@ -518,6 +663,14 @@ function getCardGapValue(attributes) {
 	);
 }
 
+/**
+ * Keep a value only if a single length field can show it. Presets and pairs can't be shown.
+ *
+ * @param {string}                 value    CSS value.
+ * @param {string}                 fallback Length to show otherwise.
+ * @param {Array<{value: string}>} units    Units the field offers.
+ * @return {string} Length for the field.
+ */
 function getLengthControlValue(value, fallback, units) {
 	if (typeof value !== 'string') {
 		return fallback;
@@ -537,6 +690,13 @@ function getLengthControlValue(value, fallback, units) {
 	return lengthPattern.test(trimmed) ? trimmed : fallback;
 }
 
+/**
+ * Read one of WordPress's spacing settings, such as padding.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} key        Setting to read, either padding or margin.
+ * @return {Object<string, string>|undefined} Value for each side, when set.
+ */
 function getSpacingSideValue(attributes, key) {
 	return (
 		attributes.style &&
@@ -545,6 +705,14 @@ function getSpacingSideValue(attributes, key) {
 	);
 }
 
+/**
+ * Copy the block's style with one spacing setting changed, or removed when the value is empty.
+ *
+ * @param {Object}                  attributes Block attributes.
+ * @param {string}                  key        Setting to change, such as padding or blockGap.
+ * @param {string|Object|undefined} value      New value.
+ * @return {Object} Style attribute to save.
+ */
 function getStyleWithSpacingValue(attributes, key, value) {
 	const currentStyle =
 		attributes.style && typeof attributes.style === 'object'
@@ -573,6 +741,13 @@ function getStyleWithSpacingValue(attributes, key, value) {
 	};
 }
 
+/**
+ * Copy the block's style without some of its spacing settings.
+ *
+ * @param {Object}        attributes Block attributes.
+ * @param {Array<string>} keys       Settings to remove.
+ * @return {Object} Style attribute to save.
+ */
 function getStyleWithoutSpacingValues(attributes, keys) {
 	const currentStyle =
 		attributes.style && typeof attributes.style === 'object'
@@ -601,6 +776,15 @@ function getStyleWithoutSpacingValues(attributes, keys) {
 	return nextStyle;
 }
 
+/**
+ * Add padding or margin to the preview's inline style, one side at a time.
+ *
+ * @param {Object<string, string|number>} styles     Styles to add to. This object is changed.
+ * @param {Object}                        attributes Block attributes.
+ * @param {string}                        key        Setting to read, either padding or margin.
+ * @param {string}                        property   Start of the CSS property name.
+ * @return {Object<string, string|number>} The same styles.
+ */
 function addBoxSpacingStyles(styles, attributes, key, property) {
 	const value = getSpacingSideValue(attributes, key);
 
@@ -626,6 +810,14 @@ function addBoxSpacingStyles(styles, attributes, key, property) {
 	return styles;
 }
 
+/**
+ * Split a length into its number and unit, so a slider can change the number alone.
+ *
+ * @param {string} value         CSS length.
+ * @param {string} fallbackUnit  Unit to use when it has none.
+ * @param {number} fallbackValue Number to use when it has none.
+ * @return {{quantity: number, unit: string}} Number and unit.
+ */
 function getParsedCssLength(value, fallbackUnit, fallbackValue) {
 	if (parseQuantityAndUnitFromRawValue) {
 		const parsed = parseQuantityAndUnitFromRawValue(value);
@@ -645,6 +837,12 @@ function getParsedCssLength(value, fallbackUnit, fallbackValue) {
 	};
 }
 
+/**
+ * Choose slider limits that make sense for the unit of a card's width.
+ *
+ * @param {string} unit CSS unit.
+ * @return {{max: number, step: number}} Slider settings.
+ */
 function getCardWidthRangeConfig(unit) {
 	if ('%' === unit || 'vw' === unit) {
 		return { max: 100, step: 1 };
@@ -657,6 +855,12 @@ function getCardWidthRangeConfig(unit) {
 	return { max: 800, step: 1 };
 }
 
+/**
+ * Choose slider limits that make sense for the unit of the space between cards.
+ *
+ * @param {string} unit CSS unit.
+ * @return {{max: number, step: number}} Slider settings.
+ */
 function getCardSpacingRangeConfig(unit) {
 	if ('rem' === unit || 'em' === unit) {
 		return { max: 8, step: 0.1 };
@@ -665,6 +869,12 @@ function getCardSpacingRangeConfig(unit) {
 	return { max: 128, step: 1 };
 }
 
+/**
+ * Line photos up with the text below them.
+ *
+ * @param {string} textAlign Text alignment.
+ * @return {string} CSS margin.
+ */
 function getImageMarginInline(textAlign) {
 	if (textAlign === 'left') {
 		return '0 auto';
@@ -677,6 +887,12 @@ function getImageMarginInline(textAlign) {
 	return 'auto';
 }
 
+/**
+ * Get a photo shape's name in a form that fits a narrow button.
+ *
+ * @param {string} value Photo shape.
+ * @return {string} Translated label.
+ */
 function getImageShapeShortLabel(value) {
 	if (value === 'square') {
 		return __('Square', 'ran-shop-teaser-for-ecwid');
@@ -689,6 +905,17 @@ function getImageShapeShortLabel(value) {
 	return __('Round', 'ran-shop-teaser-for-ecwid');
 }
 
+/**
+ * Build the inline style that makes the preview look like the page.
+ *
+ * The page gets its style from EcwidProductGrid::get_presentation_style() in PHP,
+ * so change both together.
+ *
+ * @param {Object}        attributes                 Block attributes.
+ * @param {Object}        editorSettings             Theme settings read by the editor.
+ * @param {Array<Object>} [editorSettings.fontSizes] Theme's font sizes.
+ * @return {Object<string, string|number>} CSS variables and spacing.
+ */
 function getPresentationStyle(attributes, editorSettings = {}) {
 	const titleFontSizePresets = getEditorFontSizePresets(
 		editorSettings.fontSizes,
@@ -821,6 +1048,14 @@ function getPresentationStyle(attributes, editorSettings = {}) {
 	return styles;
 }
 
+/**
+ * Show the block's settings and a live preview of its products.
+ *
+ * @param {Object}   props               Component props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Saves changed block attributes.
+ * @return {Object} Editor view of the block.
+ */
 function EcwidProductGridEdit(props) {
 	const attributes = props.attributes;
 	const settings = useSettings('color.palette', 'typography.fontSizes');
@@ -845,6 +1080,12 @@ function EcwidProductGridEdit(props) {
 	const previewMessage = previewMessageState[0];
 	const setPreviewMessage = previewMessageState[1];
 
+	/**
+	 * Save a setting that has to be a whole number, or 0 when the field is empty.
+	 *
+	 * @param {string}                       name  Attribute to change.
+	 * @param {string|number|null|undefined} value New value.
+	 */
 	function setNumberAttribute(name, value) {
 		const parsed = parseInt(value, 10);
 		props.setAttributes({
@@ -852,6 +1093,9 @@ function EcwidProductGridEdit(props) {
 		});
 	}
 
+	/**
+	 * Put card width and all spacing back to their defaults.
+	 */
 	function resetDimensionSettings() {
 		props.setAttributes({
 			gridGap: DEFAULT_PRESENTATION_ATTRIBUTES.gridGap,
@@ -865,6 +1109,9 @@ function EcwidProductGridEdit(props) {
 		});
 	}
 
+	/**
+	 * Put photo ratio, fit and shape back to their defaults.
+	 */
 	function resetImageSettings() {
 		props.setAttributes({
 			imageAspectRatio: DEFAULT_PRESENTATION_ATTRIBUTES.imageAspectRatio,
@@ -873,6 +1120,9 @@ function EcwidProductGridEdit(props) {
 		});
 	}
 
+	/**
+	 * Put text alignment, colors and type back to their defaults.
+	 */
 	function resetTypographySettings() {
 		props.setAttributes({
 			textAlign: DEFAULT_PRESENTATION_ATTRIBUTES.textAlign,
@@ -894,6 +1144,11 @@ function EcwidProductGridEdit(props) {
 		});
 	}
 
+	/**
+	 * Load the products again without waiting for this plugin's saved copy to expire.
+	 *
+	 * This replaces the saved copy, so visitors get the new products too.
+	 */
 	function refreshProductCache() {
 		if (!attributes.categoryId || isRefreshing) {
 			return;
@@ -1247,6 +1502,17 @@ function CategoryControl(props) {
 	});
 }
 
+/**
+ * Show the products, or placeholders while they load, with a line saying what's shown.
+ *
+ * @param {Object}        props                Component props.
+ * @param {Object}        props.attributes     Block attributes.
+ * @param {Object}        props.editorSettings Theme settings read by the editor.
+ * @param {boolean}       props.isLoading      Whether products are loading.
+ * @param {string}        props.message        Message for the editor, such as why there are no products.
+ * @param {Array<Object>} props.products       Product cards.
+ * @return {Object} Preview.
+ */
 function ProductGridPreview(props) {
 	const attributes = props.attributes;
 	const editorSettings = props.editorSettings || {};
@@ -1295,6 +1561,14 @@ function ProductGridPreview(props) {
 	);
 }
 
+/**
+ * Choose the proportions of the photos.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.value    Selected ratio.
+ * @param {Function} props.onChange Called with the new ratio.
+ * @return {Object} Ratio setting.
+ */
 function ImageRatioControl(props) {
 	return el(DisplayToggleControl, {
 		label: __('Image ratio', 'ran-shop-teaser-for-ecwid'),
@@ -1310,6 +1584,14 @@ function ImageRatioControl(props) {
 	});
 }
 
+/**
+ * Choose square, soft or round corners for the photos.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.value    Selected shape.
+ * @param {Function} props.onChange Called with the new shape.
+ * @return {Object} Shape setting.
+ */
 function ImageShapeControl(props) {
 	return el(DisplayToggleControl, {
 		label: __('Image shape', 'ran-shop-teaser-for-ecwid'),
@@ -1325,6 +1607,14 @@ function ImageShapeControl(props) {
 	});
 }
 
+/**
+ * Choose whether photos are cropped to fill their space or shown whole.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.value    Selected fit.
+ * @param {Function} props.onChange Called with the new fit.
+ * @return {Object} Fit setting.
+ */
 function ImageFitControl(props) {
 	return el(DisplayToggleControl, {
 		label: __('Image fit', 'ran-shop-teaser-for-ecwid'),
@@ -1343,6 +1633,16 @@ function ImageFitControl(props) {
 	});
 }
 
+/**
+ * Offer a few choices as a row of buttons, with short labels that still have a full name for screen readers.
+ *
+ * @param {Object}                                                    props          Component props.
+ * @param {string}                                                    props.label    Visible label.
+ * @param {Array<{label: string, shortLabel: string, value: string}>} props.options  Choices.
+ * @param {string}                                                    props.value    Selected choice.
+ * @param {Function}                                                  props.onChange Called with the new choice.
+ * @return {Object} Labeled row of buttons.
+ */
 function DisplayToggleControl(props) {
 	return el(
 		'div',
@@ -1378,6 +1678,15 @@ function DisplayToggleControl(props) {
 	);
 }
 
+/**
+ * Group the settings for card width, the space between cards, padding and margin.
+ *
+ * @param {Object}   props               Component props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.onReset       Called to put them all back to their defaults.
+ * @param {Function} props.setAttributes Saves changed block attributes.
+ * @return {Object} Settings panel.
+ */
 function DimensionsToolsPanel(props) {
 	const attributes = props.attributes;
 	const cardWidthLabel = __('Card min width', 'ran-shop-teaser-for-ecwid');
@@ -1533,6 +1842,15 @@ function DimensionsToolsPanel(props) {
 	);
 }
 
+/**
+ * Group the settings for how photos look.
+ *
+ * @param {Object}   props               Component props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.onReset       Called to put them all back to their defaults.
+ * @param {Function} props.setAttributes Saves changed block attributes.
+ * @return {Object} Settings panel.
+ */
 function ImagesToolsPanel(props) {
 	const attributes = props.attributes;
 	const panelId = 'ran-ecwid-shop-teaser-images';
@@ -1651,6 +1969,15 @@ function ImagesToolsPanel(props) {
 	);
 }
 
+/**
+ * Set the smallest card width with a field or a slider.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.label    Visible label.
+ * @param {string}   props.value    CSS length.
+ * @param {Function} props.onChange Called with the new length, or an empty string to reset it.
+ * @return {Object} Width setting.
+ */
 function CardWidthControl(props) {
 	const parsedValue = getParsedCssLength(props.value, 'rem', 18);
 	const rangeConfig = getCardWidthRangeConfig(parsedValue.unit);
@@ -1694,6 +2021,15 @@ function CardWidthControl(props) {
 	);
 }
 
+/**
+ * Set the space between cards with a field or a slider.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.label    Visible label.
+ * @param {string}   props.value    CSS length.
+ * @param {Function} props.onChange Called with the new length, or an empty string to reset it.
+ * @return {Object} Spacing setting.
+ */
 function CardGapControl(props) {
 	const parsedValue = getParsedCssLength(props.value, 'rem', 1.5);
 	const rangeConfig = getCardSpacingRangeConfig(parsedValue.unit);
@@ -1737,6 +2073,18 @@ function CardGapControl(props) {
 	);
 }
 
+/**
+ * Show WordPress's box control with its four sides linked to begin with.
+ *
+ * The control decides that from the first values it gets, so it starts with none
+ * and gets the saved ones once it's on the page.
+ *
+ * @param {Object}                           props               Component props.
+ * @param {Object<string, string>|undefined} props.values        Saved value for each side.
+ * @param {Object<string, string>}           props.defaultValues Values to show when none are saved.
+ * @param {Function}                         props.onChange      Called with the new values.
+ * @return {Object} Box control. It also gets any other props.
+ */
 function LinkedByDefaultBoxControl(props) {
 	const initialValuesState = useState(EMPTY_BOX_VALUES);
 	const currentValues =
@@ -1761,6 +2109,16 @@ function LinkedByDefaultBoxControl(props) {
 	});
 }
 
+/**
+ * Group the settings for product names and prices.
+ *
+ * @param {Object}   props                Component props.
+ * @param {Object}   props.attributes     Block attributes.
+ * @param {Object}   props.editorSettings Theme settings read by the editor.
+ * @param {Function} props.onReset        Called to put them all back to their defaults.
+ * @param {Function} props.setAttributes  Saves changed block attributes.
+ * @return {Object} Settings panel.
+ */
 function TypographyToolsPanel(props) {
 	const attributes = props.attributes;
 	const editorSettings = props.editorSettings || {};
@@ -1781,6 +2139,20 @@ function TypographyToolsPanel(props) {
 	const priceSizeValues = getFontSizeValues(priceFontSizePresets);
 	const panelId = 'ran-ecwid-shop-teaser-typography';
 
+	/**
+	 * Save a font size as a preset when it matches one, or as a custom size when it doesn't.
+	 *
+	 * An empty size goes back to the default preset.
+	 *
+	 * @param {string|number|undefined} newValue               New size.
+	 * @param {Object|undefined}        selectedFontSize       Preset that was picked, when the picker says so.
+	 * @param {Object}                  config                 Which text the size is for.
+	 * @param {string}                  config.sizeAttribute   Attribute that holds the preset.
+	 * @param {string}                  config.customAttribute Attribute that holds the custom size.
+	 * @param {number}                  config.customMax       Largest custom size, in pixels.
+	 * @param {string}                  config.defaultValue    Default preset.
+	 * @param {Array<Object>}           config.fontSizes       Presets to match against.
+	 */
 	function setFontSizeAttributes(newValue, selectedFontSize, config) {
 		const matchedFontSize =
 			selectedFontSize && selectedFontSize.slug
@@ -2211,6 +2583,14 @@ function TypographyToolsPanel(props) {
 	);
 }
 
+/**
+ * Choose whether text lines up left, center or right.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.value    Selected alignment.
+ * @param {Function} props.onChange Called with the new alignment.
+ * @return {Object} Alignment setting.
+ */
 function TextAlignmentControl(props) {
 	return el(
 		'div',
@@ -2251,6 +2631,16 @@ function TextAlignmentControl(props) {
 	);
 }
 
+/**
+ * Choose a color from a button that opens the theme's palette.
+ *
+ * @param {Object}                  props          Component props.
+ * @param {string}                  props.label    Visible label.
+ * @param {Array<Object>|undefined} props.colors   Theme colors.
+ * @param {string}                  props.value    Color to show, or an empty string for none.
+ * @param {Function}                props.onChange Called with the new color, or undefined when it is cleared.
+ * @return {Object} Color setting.
+ */
 function ColorDropdownControl(props) {
 	return el(
 		'div',
@@ -2299,6 +2689,14 @@ function ColorDropdownControl(props) {
 	);
 }
 
+/**
+ * Choose the letter case of product names.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.value    Selected case.
+ * @param {Function} props.onChange Called with the new case, or none when nothing is selected.
+ * @return {Object} Letter case setting.
+ */
 function TextCaseControl(props) {
 	return el(
 		'div',
@@ -2328,6 +2726,16 @@ function TextCaseControl(props) {
 	);
 }
 
+/**
+ * Choose a font size from the presets or a slider.
+ *
+ * @param {Object}        props           Component props.
+ * @param {string}        props.label     Visible label.
+ * @param {Array<Object>} props.fontSizes Presets to offer.
+ * @param {string|number} props.value     Current CSS size.
+ * @param {Function}      props.onChange  Called with the new size, and with the preset when one was picked.
+ * @return {Object} Font size setting.
+ */
 function FontSizeControl(props) {
 	return el(
 		'div',
@@ -2346,6 +2754,16 @@ function FontSizeControl(props) {
 	);
 }
 
+/**
+ * Choose a font weight.
+ *
+ * @param {Object}           props            Component props.
+ * @param {string}           props.label      Visible label.
+ * @param {string|undefined} props.fontStyle  Current font style.
+ * @param {string|undefined} props.fontWeight Current font weight.
+ * @param {Function}         props.onChange   Called with an object that has fontStyle and fontWeight.
+ * @return {Object} Font weight setting.
+ */
 function FontWeightControl(props) {
 	return el(
 		'div',
@@ -2365,6 +2783,15 @@ function FontWeightControl(props) {
 	);
 }
 
+/**
+ * Choose a line height.
+ *
+ * @param {Object}           props          Component props.
+ * @param {string}           props.label    Visible label.
+ * @param {string|undefined} props.value    Current line height.
+ * @param {Function}         props.onChange Called with the new line height.
+ * @return {Object} Line height setting.
+ */
 function LineHeightField(props) {
 	return el(
 		'div',
@@ -2380,6 +2807,13 @@ function LineHeightField(props) {
 	);
 }
 
+/**
+ * Show a setting's label in the same style as WordPress's own.
+ *
+ * @param {Object} props       Component props.
+ * @param {string} props.label Visible label.
+ * @return {Object|null} Label, or null when there is no text.
+ */
 function FieldControlLabel(props) {
 	if (!props.label) {
 		return null;
@@ -2395,6 +2829,17 @@ function FieldControlLabel(props) {
 	);
 }
 
+/**
+ * Get the size for the font size control to show: a custom one first, then the preset.
+ *
+ * @param {Object}                        props              Current settings.
+ * @param {string|number}                 props.customValue  Custom size in pixels, or 0 for none.
+ * @param {number}                        props.customMax    Largest custom size, in pixels.
+ * @param {Object<string, string|number>} props.sizeValues   CSS sizes by slug.
+ * @param {string}                        props.value        Selected preset.
+ * @param {string}                        props.fallbackSize CSS size to use when the preset has none.
+ * @return {string|number} CSS size.
+ */
 function getFontSizeControlValue(props) {
 	const customSize = getCustomPixelSize(props.customValue, props.customMax);
 
@@ -2405,6 +2850,14 @@ function getFontSizeControlValue(props) {
 	);
 }
 
+/**
+ * Show products much as the page does, but without links or the label for unavailable ones.
+ *
+ * @param {Object}        props          Component props.
+ * @param {Array<Object>} props.products Product cards.
+ * @param {Object}        props.style    Inline style for the grid.
+ * @return {Object} Grid of products.
+ */
 function ProductCardGrid(props) {
 	return el(
 		'div',
@@ -2451,6 +2904,14 @@ function ProductCardGrid(props) {
 	);
 }
 
+/**
+ * Show empty cards in place of products, so the layout can be seen before they load.
+ *
+ * @param {Object}        props       Component props.
+ * @param {number|string} props.limit How many cards to show.
+ * @param {Object}        props.style Inline style for the grid.
+ * @return {Object} Grid of empty cards.
+ */
 function SkeletonGrid(props) {
 	const items = getPreviewItems(props.limit);
 
