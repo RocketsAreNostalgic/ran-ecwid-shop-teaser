@@ -1,164 +1,83 @@
 # RAN Shop Teaser for Ecwid
 
-RAN Shop Teaser for Ecwid is a standalone dynamic WordPress product-grid block.
-Its canonical block name is `ran/ecwid-shop-teaser`.
+**Overview** · Rockets Are Nostalgic
 
-## Features
+---
 
-- Provides editor previews, caching, and theme-independent baseline styling.
-- Reads credentials from the installed Ecwid WordPress plugin by default.
-- Safely renders last-good cached or filter-provided cards when Ecwid is
-  unavailable.
-- Keeps diagnostic information editor-only.
+RAN Shop Teaser for Ecwid puts a few products from your Ecwid shop on any page or post. You choose a category, and the block shows each product's photo, name and price, with a link to buy it.
 
-## Requirements
+It suits a site that's mostly about something else, such as a museum, band or charity, where many visitors never open the shop page. When a price changes in Ecwid, or a product sells out, the page catches up by itself.
+
+For example, a museum with a new exhibition might make an Ecwid category for the gifts that go with it, then add the block to the exhibition page:
+
+![An exhibition page with four products below the text. Each has a photo, a name and a price.](https://raw.githubusercontent.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/main/wordpress-org/assets/screenshot-1.jpg)
+
+## What you need
 
 - WordPress 6.5 or newer.
 - PHP 8.0 or newer.
-- An Ecwid store integration, or filters that provide an Ecwid store ID and API
-  token.
+- An Ecwid shop on a plan that includes API access, which is how the block reads your products.
+- The official Ecwid plugin, connected to your shop. A developer can [supply the details in code](#for-developers) instead.
 
-## Installation
+## Install
 
-1. Install the plugin in `wp-content/plugins/ran-shop-teaser-for-ecwid`.
-2. Activate **RAN Shop Teaser for Ecwid** in WordPress administration.
-3. Configure the Ecwid WordPress plugin, or supply credentials through the
-   documented filters.
+1. Download `ran-shop-teaser-for-ecwid-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/releases). Don't use GitHub's **Source code** archives.
+2. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **RAN Shop Teaser for Ecwid**.
 
-The committed `build/blocks/` directory is required at runtime. Deploy the
-plugin with those compiled assets; the source `blocks/` directory is for
-development rather than a production fallback.
+The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your blocks keep their settings.
 
-### Switching from RAN Ecwid Shop Teaser
+**If you have RAN Ecwid Shop Teaser,** that's this plugin under its old name. WordPress treats them as two plugins, so one won't replace the other. Install this one, deactivate and delete the old one, then activate this one. If both are active, the old one may keep running. Blocks already on your pages will carry on working.
 
-This plugin used to be called RAN Ecwid Shop Teaser. WordPress treats the two as
-different plugins, so the old one won't update to this one. On each site:
+## Use
 
-1. Install RAN Shop Teaser for Ecwid.
-2. Deactivate and delete RAN Ecwid Shop Teaser, then activate the new plugin.
-   If both are active, the old one may keep running.
-3. Open a page that uses the block and check that it shows your products. Your
-   posts and Ecwid settings stay as they are.
+1. Edit a page or post, and add the **RAN Shop Teaser for Ecwid** block from the Widgets section.
+2. In the block's settings, choose a category from **Ecwid category**. Your products should appear in the editor.
+3. Choose how many products to show, from 1 to 24.
 
-## Usage
+The list of categories includes any that you've hidden in your shop, so you can make a category only for this block. If the list can't be loaded, or your shop has 1,000 categories or more, you can enter the category's ID instead.
 
-Insert **RAN Shop Teaser for Ecwid** from the core `Widgets` category. Choose a
-category and the number of products in the block inspector. The list includes
-categories that are hidden in your shop. If it can't be loaded, or the shop has
-1,000 categories or more, enter the category ID instead.
+The block starts with your theme's fonts and colors. In its settings you can change the shape of the photos, the width of the cards, the space between them, and the size, weight and color of the names and prices.
 
-Published visitors receive cards from Ecwid when available. If Ecwid fails, they
-receive the last-good cache or valid filter-provided fallback cards. If Ecwid
-answers but the category has nothing available, visitors see no products.
+Your site keeps a copy of your products, so it can take about an hour to notice a change in Ecwid. To see it sooner, open the page in the editor, select the block and choose **Refresh Ecwid data**. If the page was already open, reload it first.
 
-The editor uses these routes:
+## For developers
 
-- `GET /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/categories`
-- `POST /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/preview`
-- `POST /ran-ecwid-shop-teaser/v1/ecwid-shop-teaser/refresh`
+You can use the block without the Ecwid plugin by supplying the store ID and API token in code. Keep the token out of your theme, for example in a constant in `wp-config.php`:
 
-## External service
-
-The plugin optionally retrieves product data from the Ecwid REST API through
-the official Ecwid WordPress plugin or credentials supplied by its filters.
-That request sends the configured store ID, API token, category ID, and product
-query to Ecwid. In the block editor, the plugin also requests the names of the
-store's categories. Both requests are made server-to-server and do not expose
-the API token to visitors. Sites using this integration are responsible for
-reviewing [Ecwid's terms of service](https://www.ecwid.com/terms-of-service) and
-[privacy policy](https://www.ecwid.com/privacy-policy).
-
-## Development
-
-Development uses the shared Node 24.21.0 minimum (Node 24 only), with
-pnpm 11.13.1. Run commands from this plugin directory:
-
-```sh
-pnpm install --frozen-lockfile
-pnpm start
-pnpm build
-pnpm format:check
-pnpm check
-composer check
+```php
+add_filter( 'ran_ecwid_shop_teaser_store_id', fn() => 1234567 );
+add_filter( 'ran_ecwid_shop_teaser_token', fn() => MY_ECWID_TOKEN );
 ```
 
-Source files live in `blocks/`. Rebuild `build/blocks/` after block changes and
-commit the generated runtime assets with their source.
+These filters change what the block shows:
 
-The root package uses the shared WordPress ESLint, Prettier and CSS baseline.
-The private `tools/wordpress-build` workspace retains the published WordPress Scripts
-30.27.0 compiler with its compatible dependencies. This separates its bundled
-legacy lint dependencies from the checks we actually run, without replacing
-the WordPress compiler or changing its browser targets, dependency extraction,
-RTL output or block discovery. `pnpm install --frozen-lockfile` installs both
-packages from one tracked lock; build and start still run from the plugin root.
+- `ran_ecwid_shop_teaser_query_args`: the category, the number of products, and whether to include unavailable ones.
+- `ran_ecwid_shop_teaser_product_url`: the address that a product links to.
+- `ran_ecwid_shop_teaser_product_card`: a product's details. Return an empty value to leave the product out.
+- `ran_ecwid_shop_teaser_static_fallback_products`: products to show when Ecwid can't be reached and there's no saved copy. Each one is an array with `id`, `name`, `price`, `image_url`, `image_alt`, `url`, `enabled` and `in_stock`. It needs at least a name, an image and a URL.
 
-See [QUALITY.md](QUALITY.md) for PHP source coverage, deterministic quality-tool
-tests and the separate WordPress integration lane.
+Changes from the URL and card filters are saved with the products, so choose **Refresh Ecwid data** after you edit them.
 
-## Agent workflow
+To style the block in your theme, use the classes that start with `ran-ecwid-shop-teaser`.
 
-See [AGENTS.md](AGENTS.md) for the local Dex workflow, WordPress skills,
-generated-asset rules, quality checks, and release guidance.
+## Limits worth knowing first
 
-## Extensibility and compatibility
+- **Products that don't appear:** the block leaves out products without a photo. It also leaves out products that are sold out, unless you turn on **Show unavailable products**. If your Ecwid settings hide sold-out products across the whole shop, they stay hidden here too.
+- **Choosing products:** you choose a category, not single products. Each block has one category, and a page can have more than one block.
+- **No shop pages:** the block doesn't add a shop page, a cart or a checkout. Ecwid still does all of that.
+- **If Ecwid can't be reached:** visitors see the last products the block loaded, for at least a week. After that, or if nothing was saved, they see nothing. They never see an error, but people who can edit posts see a message that says why the block is empty.
+- **On multisite:** each site shows products from the shop in its own Ecwid settings.
+- **Deleting the plugin:** the products disappear from your pages, and your shop doesn't change. The plugin has no settings to remove, and its saved copies expire by themselves.
+- **Privacy:** your site sends Ecwid your store ID, your API token, the category, how many products to show and the address of your shop page. It doesn't send anything about your visitors, and it never shows them the token. Product photos load straight from the address Ecwid gives for each one, so each visitor's browser contacts that server, which can see their IP address. You're responsible for your own Ecwid account and for telling your visitors about this. See Ecwid's [terms of service](https://www.ecwid.com/terms-of-service) and [privacy policy](https://www.ecwid.com/privacy-policy).
 
-The plugin registers only `ran/ecwid-shop-teaser`. Rendered markup uses
-`.ran-ecwid-shop-teaser*` and `.ran-ecwid-shop-teaser-card*` classes, with
-`--ran-ecwid-shop-teaser--*` presentation variables.
+## Where next
 
-Available filters include `ran_ecwid_shop_teaser_store_id`,
-`ran_ecwid_shop_teaser_token`, `ran_ecwid_shop_teaser_query_args`,
-`ran_ecwid_shop_teaser_product_url`, `ran_ecwid_shop_teaser_product_card`, and
-`ran_ecwid_shop_teaser_static_fallback_products`. Fallback cards must supply
-an ID, name, price, image URL and alt text, destination URL, and stock state.
-
-## Accessibility and security
-
-Product images require meaningful alternative text, and unavailable products
-must preserve their visible state. Category IDs are scoped to their resolved
-Ecwid store. Do not expose Ecwid API tokens in public markup or logs; public
-fallbacks must not reveal diagnostic details.
-
-## Release lifecycle
-
-`Quality` qualifies ordinary PRs, exact Release Please candidates, and pushes
-to protected `main`. It builds the deterministic ZIP and SHA-256 file, keeps
-the detailed archive manifest in CI evidence, checks generated block assets
-and POT, runs PHP standards and syntax checks, WordPress 6.5/PHP 8.0 and
-WordPress 7.2/PHP 8.5 integration, Plugin Check, and installation of the
-same ZIP in fresh WordPress.
-
-After exact successful main Quality, the shared Profile B workflow runs Release
-Please, which owns version, changelog, release PR, tag, and draft GitHub
-Release. Profile B requires successful Quality on the exact release PR head
-before its protected-main merge. After that merge, the new main Quality
-produces an exact run/attempt artifact; Profile B verifies its promotion
-manifest and SHA-256 digests, uploads only the tested ZIP and checksum to the
-Release Please draft, publishes immutable, and reads back tag target and asset
-digests. Recovery requires a fresh qualified change and a new version/tag.
-
-The unpublished `1.2.3` proposal was superseded and has no tag or release.
-WordPress.org publication is a separate optional downstream path and is
-disabled by the committed deployment contract.
-
-The read-only WordPress.org observer captures the exact promotion job's raw log
-in a private temporary file. Its escape-sequence opt-out applies only to that
-file download; the log is never printed and is removed on exit. Admission still
-requires one exact pinned download block and verifies the original Quality
-run/attempt, artifact, manifest and immutable release digests. Observer contract
-tests always enforce this raw transport boundary with strict API fixtures. An
-additional real-CLI probe runs against a local HTTP fixture when an installed
-GitHub CLI advertises the escape guard; its absence or an older CLI does not
-prevent the ordinary package checks.
+- [Quality checks](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/blob/main/QUALITY.md): how to run the checks on your own computer.
+- [Releases](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/blob/main/RELEASE.md): how a version is built and published.
+- [Support](https://github.com/RocketsAreNostalgic/.github/blob/main/SUPPORT.md): what to include in a question or bug report, and what to leave out.
+- [Contributing](https://github.com/RocketsAreNostalgic/.github/blob/main/CONTRIBUTING.md): how to report issues and suggest changes.
+- [Security](https://github.com/RocketsAreNostalgic/.github/blob/main/SECURITY.md): how to report a security problem privately.
 
 ## License
 
-RAN Shop Teaser for Ecwid is licensed under the [GNU General Public License v2.0
-or later](LICENSE) (`GPL-2.0-or-later`).
-
-## Support and contributing
-
-Report reproducible issues at
-[RocketsAreNostalgic/ran-shop-teaser-for-ecwid](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/issues).
-Include the relevant lint and build output with changes.
+Licensed under [GPL-2.0-or-later](LICENSE). The license doesn't cover the Rockets Are Nostalgic™ name and logos, which are our trademarks. This project is independent, and isn't affiliated with or endorsed by WordPress, Ecwid or Lightspeed.

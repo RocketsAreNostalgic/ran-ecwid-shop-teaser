@@ -1,100 +1,65 @@
-# PHP quality coverage
+# Quality checks
 
-Audit baseline: `274b1091deae7148c13a961414a8b74eaa288253` (issue #34).
+**RAN Shop Teaser for Ecwid technical documentation** · Rockets Are Nostalgic
 
-## Source selection
+---
 
-- Plugin entrypoint and `includes/`: PHP syntax and shared RAN PHPCS rules.
-- Authored PHP block templates in `blocks/`: PHP syntax and the same PHPCS/PHPCBF rules.
-- `index.asset.php` build metadata: PHP syntax; generated metadata is verified by the build gate.
-- Runtime copies in `build/blocks/`: PHP syntax and required generated-file parity with source.
-- PHP development tools and tests: PHP syntax and shared RAN PHPCS/PHPCBF rules.
-- `vendor/`, `node_modules/`, `.git/`: excluded from first-party syntax/standards selection.
+Run these checks before you open a pull request. CI runs the same ones.
 
-PHPCS and ESLint start from the whole repository and leave out generated and vendor code, so a new
-source file is checked without a configuration change. PHPCS also checks the text domain, the
-`ran_ecwid` and `RAN\EcwidShopTeaser` prefixes, and unused function parameters.
+## What you need
 
-The block render template delegates to `EcwidProductGrid::render()`, which
-escapes dynamic values while constructing complete HTML. Its single output
-line has a justified escaping suppression; escaping checks remain enabled
-elsewhere in the template and throughout the renderer.
+- Node.js 24.21.0 and pnpm 11.13.1.
+- PHP 8.0 or newer with the `zip` extension, and Composer 2.
+- WP-CLI 2.12.0, for the translation template.
+- Python 3 and `jq`.
 
-## Commands and test environments
+```sh
+composer install --no-interaction
+pnpm install --frozen-lockfile
+```
 
-`composer check` runs `lint:syntax`, `standards`, `test` and `analyze`. The `test` regression suite needs
-Python 3 (already used by the package's observer contract tests), PHP and the
-locked Composer tools. It runs the real syntax helper on disposable copies,
-including malformed PHP, shell-sensitive filenames, dependency exclusions and
-an unreadable source directory. The permission test is skipped under root,
-which bypasses directory permissions. It also proves the block template is
-selected by PHPCS, escaping remains enforced outside the justified output
-line, and two PHPCBF passes leave the selected clean source byte-identical.
-The repository source is never mutated by these tests.
+Installing the packages also turns on a commit hook. It rebuilds the block and the translation template when you change their source, and stops the commit if you haven't staged the results.
 
-Both existing PHPUnit files extend `WP_UnitTestCase`; their bootstrap loads
-the WordPress test library, plugin and database environment. They remain under
-`composer test:integration` in the required WordPress 6.5/PHP 8.0 and
-WordPress 7.2/PHP 8.5 matrix. They are not ordinary database-free tests.
-CI records the resolved PHP, Composer and WP-CLI versions and checks the fresh
-WordPress version before installing the same tested ZIP. The two paired targets
-do not establish every intermediate PHP version or cross-combination.
+## Run the checks
 
-PHPCS and PHPCBF use the same configuration. There is no PHP-CS-Fixer
-dependency, configuration or caller to retire. Frontend Prettier, ESLint and
-Stylelint have distinct responsibilities. Generated block/POT checks, archive
-verification, fresh-ZIP activation and Plugin Check remain required CI gates.
+```sh
+composer check
+pnpm check
+pnpm check:generated
+pnpm release:verify
+```
 
-CI runs Plugin Check on the release ZIP through the shared
-[Plugin Check workflow](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check),
-and fails on errors and warnings. That includes a readme whose Stable tag or
-License header WordPress can't read. Release Please markers use colon-containing
-HTML comments so WordPress keeps parsing the following Stable tag and License
-headers; the generic updater still recognizes the same marker strings.
+- `composer check` covers PHP syntax, coding standards, tests of the PHP tools, and PHPStan at level 5.
+- `pnpm check` covers `package.json`, JavaScript, styles and formatting. It also tests the script that checks a release before it goes to WordPress.org.
+- `pnpm check:generated` rebuilds `build/blocks/` and the translation template, and fails if either differs from the committed files.
+- `pnpm release:verify` builds the plugin ZIP twice, checks its contents and version and that both copies are identical, then discards them.
 
-## Static analysis
+`composer standards:fix` and `pnpm format` fix most formatting problems for you.
 
-Blocking PHPStan level 5 targets PHP 8.0 with a 512 MB ceiling. Direct roots cover
-the plugin entrypoint, includes, source block PHP, tools and tests. Generated
-copies in `build/` aren't analyzed. WordPress 6.5 stubs are symbols,
-not installed execution; bootstrap values model runtime paths and time constants.
-The render template documents the attributes injected by WordPress's render-file
-context; source and generated copies retain identical executable behavior.
+Every function needs a docblock with types. The checks catch a missing JavaScript one, but not a missing PHP `@return`, so look for that in review. Leave native PHP types off values that come from block attributes, Ecwid, a cache or a filter. They can be anything, and a native type would turn a surprise into a fatal error.
 
-`treatPhpDocTypesAsCertain: false` preserves defensive validation of values from
-WordPress, external APIs and native functions rather than treating annotations as
-runtime guarantees. In particular, the release-path guard is retained unchanged.
-No error baseline, ignored diagnostic, production type cast or runtime API change
-is introduced. The optional Ecwid bridge retains its actual guarded discovery;
-this floor is not certification against every version of the third-party plugin.
+After you change a file in `blocks/`, run `pnpm build` and commit `build/blocks/` with it. `pnpm start` rebuilds as you work. WordPress only loads the built files.
 
-Tests are analyzed at the same level, and still run in the required installed
-WordPress integration. Analyzer support is development-only and
-outside the archive allowlist. Existing generated/ZIP/install/Plugin Check proof
-remains required. Fifteen individual wrong-return negative controls failed in the
-configured analysis and were restored; the deterministic archive check passes.
+## Run the WordPress tests
 
-The native Quality job also compares PHP files in the finished release ZIP with
-direct PHPStan paths. Generated PHP in `build/` must be byte-identical to an analyzed
-source file; `*.asset.php` build metadata is left to the syntax and generated-file gates. A disposable ZIP adds an uncovered root PHP file to prove
-that packaging changes cannot silently ship PHP outside analysis. Imported or
-excluded PHPStan paths fail closed for review; this check does not alter the
-archive or the repository's PHPStan level.
+These need the WordPress test library and a database you can throw away, because the tests empty it:
 
-## Standards acceptance
+```sh
+WP_TESTS_DIR=/path/to/wordpress-tests-lib composer test:integration
+```
 
-PHPCS and PHPCBF now also select all maintained PHP tools and tests. Standalone
-CLI files narrowly exempt WordPress filesystem/process-host rules because
-they do not load WordPress; test bootstrap permits only its pre-host stderr write and the constant name
-WordPress's test library reads.
-The former global camelCase property waiver is removed. Only the Ecwid response
-fields `inStock` and `defaultDisplayedPriceFormatted` retain line-scoped exceptions;
-these external field names are not RAN-owned PHP naming choices.
+They use made-up Ecwid answers, so you don't need a shop.
 
-The regression suite proves actual configuration selection in runtime, tooling
-and tests, rejecting newly introduced camelCase property access outside those two
-lines. It retains syntax failure controls, render escaping enforcement and two
-byte-stable config-driven fixer passes. PHP-CS-Fixer is absent. Integration-only
-PHPUnit remains required in the native WordPress matrix; no ordinary isolated
-unit suite is hidden behind that classification. Final CI/review and exact main
-acceptance are tracked in #34.
+## Checks that run only in CI
+
+- CI runs the WordPress tests, and installs the ZIP on a new site, with the oldest and newest supported WordPress and PHP versions.
+- [Plugin Check](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check) runs on the ZIP, and fails on errors and warnings.
+- PHPStan has to cover every PHP file in the ZIP. If you add one outside the folders in `phpstan.neon.dist`, add it there too.
+
+There are no automated browser tests, so try editor changes in the block editor.
+
+## Where next
+
+- [Overview](README.md): what the plugin does, and how to install and use it.
+- [Releases](RELEASE.md): how a version is built and published.
+- [WordPress.org deployment](wordpress-org/DEPLOYMENT.md): what turns on publishing there.

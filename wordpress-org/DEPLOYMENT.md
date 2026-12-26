@@ -1,24 +1,29 @@
 # WordPress.org deployment
 
-WordPress.org publication is currently disabled in `deployment.json`. It
-records no active WordPress.org slug, so GitHub release qualification and
-immutable publication require no SVN credentials.
+**RAN Shop Teaser for Ecwid technical documentation** · Rockets Are Nostalgic
 
-The downstream `deploy-wordpress-org.yml` observer runs after a successful
-Profile B workflow. It selects only an exact stable immutable GitHub release,
-binds its ZIP/checksum digests to the triggering Profile B run's exact main
-Quality artifact, and reads the committed deployment contract. With
-`enabled: false`, it completes without
-entering the protected `wordpress-org` environment or touching SVN.
+---
 
-If approved later, a reviewed change must set a real directory slug and
-`enabled: true` in the committed contract. The protected environment then
-downloads only the published ZIP and checksum and checks their release
-identity, tag target, GitHub asset digests, and ZIP checksum before SVN work.
-Listing artwork synchronization requires `syncListingAssets: true` in the
-committed contract. A rerun accepts an existing SVN tag only when its files
-match the exact ZIP; different bytes fail closed. A new SVN deployment also
-rejects an older version than either an existing stable SVN tag or the checked-out
-trunk, including a partial deployment whose tag copy failed. An untagged trunk
-at the same version also fails closed before changing bytes.
-Deployment never rebuilds or replaces GitHub release bytes.
+Publishing to WordPress.org is turned off. While `enabled` is `false` in [`deployment.json`](deployment.json), releases go only to GitHub, and the deployment script refuses to run.
+
+When it's on, each new GitHub release that isn't a prerelease is also sent to WordPress.org. The workflow first checks that the release files are the ones CI tested. A problem on the WordPress.org side doesn't affect the GitHub release.
+
+## Turn it on
+
+Do this only after WordPress.org has approved the plugin and given it a slug.
+
+1. Add `WORDPRESS_ORG_USERNAME` and `WORDPRESS_ORG_PASSWORD` to the protected `wordpress-org` environment on GitHub, and nowhere else.
+2. In `deployment.json`, set `wordpressOrgSlug` to the approved slug and `enabled` to `true`.
+3. Set `syncListingAssets` to `true` only if the images in `wordpress-org/assets/` should be sent too. They replace the ones on WordPress.org.
+4. Merge the change through a reviewed pull request. It applies from the next release.
+
+## If a deployment fails
+
+Run the failed workflow again. If the version is already on WordPress.org with the same files, the run finishes without changing anything.
+
+The script stops rather than guess when WordPress.org has different files for that version, has a newer version, or has the new files in `trunk` without a tag. The last one means an earlier run stopped partway. Don't work around it by changing `trunk` by hand. Fix the cause and publish a new version.
+
+## Where next
+
+- [Releases](../RELEASE.md): how a version is built and published.
+- [Quality checks](../QUALITY.md): how to run the checks on your own computer.
