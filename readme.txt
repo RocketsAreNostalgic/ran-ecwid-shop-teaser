@@ -113,7 +113,12 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 == Changelog ==
 
-= 1.0.0 =
+= 1.4.0 =
 
-* First public release with WordPress 6.5 and PHP 8.0 support.
-* Added portable block registration, accessible single-link product cards, and theme-preset fallbacks.
+* The plugin has a new name. It used to be RAN Ecwid Shop Teaser. If you have that one, deactivate and delete it before you activate this one. The blocks on your pages will carry on working.
+* Choose a category by its name instead of typing its ID. The list includes categories you've hidden in your shop.
+* If everything in a category sells out or is removed, the old products no longer stay on the page.
+* Products in a short last row are now the same width as the ones above them.
+* If a category has nothing to show, the editor tells you what might be wrong.
+
+See the [full history](https://github.com/RocketsAreNostalgic/ran-shop-teaser-for-ecwid/blob/main/CHANGELOG.md) on GitHub.
