@@ -26,8 +26,6 @@ For example, a museum with a new exhibition might make an Ecwid category for the
 
 The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your blocks keep their settings.
 
-**If you have RAN Ecwid Shop Teaser,** that's this plugin under its old name. WordPress treats them as two plugins, so one won't replace the other. Install this one, deactivate and delete the old one, then activate this one. If both are active, the old one may keep running. Blocks already on your pages will carry on working.
-
 ## Use
 
 1. Edit a page or post, and add the **RAN Shop Teaser for Ecwid** block from the Widgets section.

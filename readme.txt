@@ -115,7 +115,6 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 = 1.4.0 =
 
-* The plugin has a new name. It used to be RAN Ecwid Shop Teaser. If you have that one, deactivate and delete it before you activate this one. The blocks on your pages will carry on working.
 * Choose a category by its name instead of typing its ID. The list includes categories you've hidden in your shop.
 * If everything in a category sells out or is removed, the old products no longer stay on the page.
 * Products in a short last row are now the same width as the ones above them.
